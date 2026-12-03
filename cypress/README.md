@@ -1,0 +1,32 @@
+# End-to-end tests
+
+Cypress drives the built app against the real API in mock mode (`USE_MOCKS=true`), so tests need no
+API keys and call no outside services. Each test signs up its own user (`cy.signUp()`), so tests share no
+data and the database never needs a reset.
+
+In CI, `.github/workflows/e2e.yml` runs the API's published image. Locally:
+
+1. Start Postgres and Redis (the API repo's `docker-compose.yml`).
+2. Start the API on port 8000 in mock mode, with its own database, so test users stay out of your
+   development data. Run it with the settings below, and without the demo limits
+   (`MAX_WORDS_PER_USER`, `SEARCHES_PER_LANGUAGE`, `ACCOUNT_TTL_HOURS`). Environment variables override
+   the API's `.env` but can't unset what it sets, so start uvicorn from another folder
+   (`uvicorn --app-dir <api repo> main:app --port 8000`) if your `.env` has them. Create the database once,
+   then run `alembic upgrade head` and `python -m games.seed` against it.
+
+   ```sh
+   DATABASE_URL=postgresql+psycopg://app_user:dev_password@localhost:5432/language_app_e2e
+   REDIS_URL=redis://localhost:6379/2
+   USE_MOCKS=true
+   ROOT_PATH=/api
+   SIGNUP_LIMIT=1000
+   AUDIO_ENGINES='["google"]'
+   IMAGE_SEARCH_PROVIDERS='["pixabay"]'
+   ```
+
+3. Build and serve the client: `npm run build && npm run preview`. It serves on port 4173 and proxies
+   `/api` to port 8000.
+4. Run `npm run e2e` (headless), or `npm run e2e:open` to watch and debug the tests in the Cypress app.
+
+Find elements by role and label (`cy.findByRole`, `cy.findByLabelText`, from Testing Library) rather than
+by CSS class.
