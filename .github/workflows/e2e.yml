@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       api_image_tag:
-        description: API image tag (default: the API_IMAGE_TAG variable)
+        description: "API image tag (default: the API_IMAGE_TAG variable)"
         required: false
   schedule:
     - cron: "0 4 * * *" # 04:00 UTC; scheduled runs use the default branch
