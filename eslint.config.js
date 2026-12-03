@@ -23,4 +23,11 @@ export default defineConfig([
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommended],
   },
+  {
+    // Cypress specs run in Mocha with Cypress's own globals.
+    files: ['cypress/**/*.ts'],
+    languageOptions: {
+      globals: { ...globals.mocha, cy: 'readonly', Cypress: 'readonly', expect: 'readonly', assert: 'readonly' },
+    },
+  },
 ])

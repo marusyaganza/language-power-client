@@ -1,0 +1,131 @@
+# End-to-end tests: Cypress drives the built app (vite preview) against the real API, run from the image
+# the API repo publishes (language-power-api, workflow "Publish image"), in mock mode: no outside services.
+#
+# Which API version: the repository variable API_IMAGE_TAG (a commit SHA of the API repo), or the
+# `api_image_tag` input of a manual run. Pinned, so a new API never changes these tests until the tag is
+# bumped. The API repo must grant this repo read access to its package (see publish-image.yml there).
+#
+# Manual (Actions → E2E → Run workflow) and nightly for now; on pull requests once the suite is stable.
+name: E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_image_tag:
+        description: API image tag (default: the API_IMAGE_TAG variable)
+        required: false
+  schedule:
+    - cron: "0 4 * * *" # 04:00 UTC; scheduled runs use the default branch
+
+permissions:
+  contents: read
+  packages: read # pull the API image from ghcr.io
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      API_IMAGE_TAG: ${{ inputs.api_image_tag || vars.API_IMAGE_TAG }}
+
+    # The same users and versions as the API repo's docker-compose.yml.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: app_user
+          POSTGRES_PASSWORD: dev_password
+          POSTGRES_DB: language_app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app_user"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check the API image tag is set
+        run: |
+          if [ -z "$API_IMAGE_TAG" ]; then
+            echo "::error::Set the API_IMAGE_TAG repository variable, or pass api_image_tag"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      # Reads the Node version from the `volta` field in package.json.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - name: Log in to the container registry
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Host network, so the API reaches the service containers on localhost and the preview server
+      # reaches the API on localhost:8000, as in local development.
+      # - ROOT_PATH=/api and port 8000: mock audio and pictures get absolute URLs
+      #   (http://localhost:8000/api/media/...), which the browser loads directly.
+      # - SIGNUP_LIMIT: every test signs up its own user; the default allows 30 an hour.
+      # - The tmpfs: the image runs as uid 10001 and can't write in /app, where mock audio is stored.
+      # The entrypoint migrates the database and seeds the games before serving.
+      - name: Start the API
+        run: |
+          docker run --detach --name api --network host \
+            --env PORT=8000 \
+            --env ROOT_PATH=/api \
+            --env USE_MOCKS=true \
+            --env SIGNUP_LIMIT=1000 \
+            --env 'AUDIO_ENGINES=["google"]' \
+            --env 'IMAGE_SEARCH_PROVIDERS=["pixabay"]' \
+            --env DATABASE_URL=postgresql+psycopg://app_user:dev_password@localhost:5432/language_app \
+            --env REDIS_URL=redis://localhost:6379/0 \
+            --tmpfs /app/local-media:uid=10001,gid=10001 \
+            "ghcr.io/marusyaganza/language-power-api:$API_IMAGE_TAG"
+
+      - name: Wait for the API
+        run: |
+          for _ in $(seq 1 60); do
+            curl --silent --fail http://127.0.0.1:8000/health && exit 0
+            sleep 1
+          done
+          echo "::error::The API didn't start"
+          docker logs api
+          exit 1
+
+      # Installs dependencies (npm ci) and caches them with the Cypress binary, builds, serves the build
+      # and runs every spec. Chrome: the Korean input-method tests need its DevTools protocol.
+      - uses: cypress-io/github-action@v7
+        with:
+          build: npm run build
+          start: npm run preview -- --port 4173 --strictPort
+          wait-on: http://localhost:4173
+          browser: chrome
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
+
+      - name: Show the API log
+        if: failure()
+        run: docker logs api
