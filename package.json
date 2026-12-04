@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p cypress/tsconfig.json",
     "test": "vitest run",
-    "e2e": "cypress run",
+    "e2e": "cypress run --browser chrome",
     "e2e:open": "cypress open"
   },
   "dependencies": {
