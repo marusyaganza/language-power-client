@@ -28,7 +28,9 @@ export function QueryLinks({ icon, title, description, queries, onSelect }: Quer
         <Group gap="xs">
           {queries.map((query, i) => (
             <span key={i}>
-              <Anchor onClick={() => onSelect(query)} underline="hover" size="sm">
+              {/* A button styled as a link: it runs a search here rather than going somewhere, and a
+                  button is reachable with Tab and works with Enter and Space. */}
+              <Anchor component="button" type="button" onClick={() => onSelect(query)} underline="hover" size="sm">
                 {query}
               </Anchor>
               {i < queries.length - 1 && ","}

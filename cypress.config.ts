@@ -8,6 +8,9 @@ export default defineConfig({
   e2e: {
     baseUrl: "http://localhost:4173",
     supportFile: "cypress/support/e2e.ts",
+    // Before acting on an element, scroll it to the middle of the window, not the top (the default): at
+    // the top, a select's option scrolls its input out of view, and Mantine then closes the option list.
+    scrollBehavior: "center",
   },
   // One retry in headless runs only, so a flaky test still shows up as a failure while writing it.
   retries: { runMode: 1, openMode: 0 },

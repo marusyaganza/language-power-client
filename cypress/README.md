@@ -30,3 +30,16 @@ In CI, `.github/workflows/e2e.yml` runs the API's published image. Locally:
 
 Find elements by role and label (`cy.findByRole`, `cy.findByLabelText`, from Testing Library) rather than
 by CSS class.
+
+## Korean typing
+
+Korean is typed with an input method. A syllable is composed from several key presses, and an Enter
+while one is still open only finishes it. `cy.type` can't reproduce this, so `support/ime.ts` drives
+Chrome's own input-method handling through the DevTools protocol:
+
+- `cy.imeType("가", "게")`: `가` is typed and finished, and `게` is still being composed
+- `cy.imeCommit("게")`: finishes the syllable being composed
+- `cy.pressEnter()`: a real Enter, which submits a form unless the app stops it
+
+This works in Chrome and Electron only, so `npm run e2e` uses Chrome. Each test of this kind was checked
+by removing the app's guard (`preventSubmitWhileComposing`): the test then fails.

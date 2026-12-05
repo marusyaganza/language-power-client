@@ -42,7 +42,12 @@ export function DefsEditor({ defs, mainIndex, onDefsChange, onMainIndexChange }:
       </Text>
       {defs.map((def, i) => (
         <Group key={i} gap="xs" wrap="nowrap">
-          <TextInput value={def} onChange={(e) => updateDef(i, e.currentTarget.value)} style={{ flex: 1 }} />
+          <TextInput
+            value={def}
+            onChange={(e) => updateDef(i, e.currentTarget.value)}
+            aria-label={`Definition ${i + 1}`}
+            style={{ flex: 1 }}
+          />
           <Tooltip label={i === mainIndex ? "This is the main definition" : "Make this the main definition"}>
             <Radio
               label="main"
