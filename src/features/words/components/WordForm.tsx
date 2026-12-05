@@ -105,7 +105,7 @@ export function WordForm({
             wordId={wordId}
             imgUrl={values.imgUrl}
             preview={values.imgPreview}
-            onPick={(hit, source) => form.setValues({ imgPick: { source, id: hit.id }, imgPreview: hit.preview_url })}
+            onPick={(imgPick, imgPreview) => form.setValues({ imgPick, imgPreview })}
             onUndo={() => form.setValues({ imgPick: null, imgPreview: null })}
           />
         )}
