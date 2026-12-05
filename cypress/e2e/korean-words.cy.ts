@@ -41,15 +41,6 @@ describe("New Korean word", () => {
     cy.visit("/words/new");
   });
 
-  /** The definition fields have no label; each sits next to its "main definition" radio. */
-  function firstDefinitionInput() {
-    return cy
-      .findByRole("radio", { name: "Main definition" })
-      .parents(".mantine-Group-root")
-      .first()
-      .find("input:not([type=radio])");
-  }
-
   it("offers Korean's own parts of speech for Korean only", () => {
     cy.chooseLanguage("Spanish");
     cy.findByLabelText(/^part of speech/i, { selector: "input" }).click();
@@ -70,7 +61,7 @@ describe("New Korean word", () => {
 
     cy.findByLabelText(/^part of speech/i, { selector: "input" }).click();
     cy.findByRole("option", { name: "Particle" }).click();
-    firstDefinitionInput().type("at, in (where something happens)");
+    cy.findByRole("textbox", { name: "Definition 1" }).type("at, in (where something happens)");
 
     // Typed last, so the form is otherwise complete: an Enter that slipped through would save.
     cy.findByLabelText(/^word/i, { selector: "input" }).focus();

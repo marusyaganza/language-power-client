@@ -62,10 +62,13 @@ describe("Korean search", () => {
     cy.findByText("Mock dictionary").should("not.exist");
   });
 
-  it("offers the dictionary's words for an unknown query, and searches the one picked", () => {
+  it("offers the mock dictionary's words for an unknown query, and searches the one picked", () => {
     searchFor("없는말");
 
-    cy.findByText("조용하다").click();
+    cy.findByText(`"없는말" isn't in the mock dictionary`).should("be.visible");
+    // Picked with the keyboard: each word is a button, so it takes focus and Enter runs it.
+    cy.findByRole("button", { name: "조용하다" }).focus().should("be.focused");
+    cy.pressEnter();
 
     cy.location("search").should("contain", `query=${encodeURIComponent("조용하다")}`);
     cy.findByRole("heading", { name: "조용하다" }).should("be.visible");

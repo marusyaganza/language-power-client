@@ -75,8 +75,10 @@ export function SearchPage() {
                 {mock_queries.length > 0 && (
                   <QueryLinks
                     icon={<IconFlask size={20} />}
-                    title={`"${query}" isn't available in demo mode`}
-                    description="The dictionary is mocked for this demo, so search only works for these words:"
+                    // Only the backend's mock mode (local development and tests) sends these. The demo
+                    // searches the real dictionary.
+                    title={`"${query}" isn't in the mock dictionary`}
+                    description="The backend runs with a mock dictionary, which only has these words:"
                     queries={mock_queries}
                     onSelect={handleSearch}
                   />
