@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import {
   ActionIcon,
   Alert,
@@ -21,7 +21,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { isApiError } from "@/api/errors";
 import { isComposingKey } from "@/shared/lib/ime";
 import { useImageSearch, useImageSuggestions } from "../queries";
-import type { ImageHit, ImageType } from "../schemas";
+import type { ImageHit, ImagePick, ImageSuggestions, ImageType } from "../schemas";
 import classes from "./ImagePickerModal.module.css";
 
 // The server's limit on a query (images/base.py MAX_QUERY_LENGTH, Pixabay's own).
@@ -39,12 +39,15 @@ interface ImagePickerModalProps {
   onClose: () => void;
   /** The saved word whose image is being picked: its English meaning starts the search. */
   wordId: number;
-  onPick: (hit: ImageHit, source: string) => void;
+  /** `preview` is a link to show the picked image until the word is saved. */
+  onPick: (pick: ImagePick, preview: string) => void;
 }
 
 /**
  * Search the deployment's image source and pick one image. The search box starts with the word's English
- * meaning (from the server) and can be changed. Nothing is stored here: the pick is saved with the word.
+ * meaning (from the server) and can be changed. Images already picked for the user's other words of the same
+ * meaning come first ("Used before"): reusing one costs no search and no new file. Nothing is stored here: the
+ * pick is saved with the word.
  *
  * No <form> inside: this modal is rendered in a portal, but React still bubbles its events through the
  * word form around it, so a submit here would submit the word. Enter in the box searches instead.
@@ -63,6 +66,11 @@ export function ImagePickerModal({ opened, onClose, wordId, onPick }: ImagePicke
   const hits = search.data?.pages.flatMap((page) => page.items) ?? [];
   const source = search.data?.pages[0]?.source ?? "pixabay";
 
+  function pick(imagePick: ImagePick, preview: string) {
+    onPick(imagePick, preview);
+    onClose();
+  }
+
   function submit() {
     setQuery(shownDraft.trim());
   }
@@ -77,6 +85,10 @@ export function ImagePickerModal({ opened, onClose, wordId, onPick }: ImagePicke
   return (
     <Modal opened={opened} onClose={onClose} title="Find an image" size="lg">
       <Stack gap="sm">
+        <UsedBefore
+          images={suggestions.data?.used_before ?? []}
+          onPick={(used) => pick({ source: "used", id: String(used.word_id) }, used.img_url)}
+        />
         <TextInput
           aria-label="Search for"
           placeholder={suggestions.isPending ? "Loading…" : "What to search for, in English"}
@@ -103,10 +115,7 @@ export function ImagePickerModal({ opened, onClose, wordId, onPick }: ImagePicke
           loadingSuggestion={suggestions.isPending}
           search={search}
           hits={hits}
-          onPick={(hit) => {
-            onPick(hit, source);
-            onClose();
-          }}
+          onPick={(hit) => pick({ source, id: hit.id }, hit.preview_url)}
         />
 
         <Text size="xs" c="dimmed" ta="center">
@@ -117,6 +126,35 @@ export function ImagePickerModal({ opened, onClose, wordId, onPick }: ImagePicke
         </Text>
       </Stack>
     </Modal>
+  );
+}
+
+type UsedImage = ImageSuggestions["used_before"][number];
+
+/** Images the user already picked for words of the same meaning; nothing when there are none. */
+function UsedBefore({ images, onPick }: { images: UsedImage[]; onPick: (used: UsedImage) => void }) {
+  const labelId = useId();
+  if (images.length === 0) return null;
+  return (
+    <Stack gap={4} role="group" aria-labelledby={labelId}>
+      <Text id={labelId} size="sm" fw={500}>
+        Used before
+      </Text>
+      <SimpleGrid cols={{ base: 3, xs: 4 }} spacing="xs">
+        {images.map((used, i) => (
+          <UnstyledButton
+            key={used.img_url}
+            className={classes.thumb}
+            onClick={() => onPick(used)}
+            aria-label={`Use the image you used before, ${i + 1}`}
+          >
+            <AspectRatio ratio={4 / 3}>
+              <Image src={used.img_url} alt="" fit="cover" radius="sm" loading="lazy" />
+            </AspectRatio>
+          </UnstyledButton>
+        ))}
+      </SimpleGrid>
+    </Stack>
   );
 }
 

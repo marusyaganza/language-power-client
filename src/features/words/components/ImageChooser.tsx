@@ -4,7 +4,7 @@ import { IconArrowBackUp, IconPhotoSearch } from "@tabler/icons-react";
 import { useAuthConfig } from "@/features/auth";
 import { HelpLabel } from "@/shared/components/HelpLabel";
 import { isOptionalUrl } from "../lib/wordForm";
-import type { ImageHit } from "../schemas";
+import type { ImagePick } from "../schemas";
 import { ImagePickerModal } from "./ImagePickerModal";
 
 const HELP =
@@ -17,7 +17,7 @@ interface ImageChooserProps {
   imgUrl: string;
   /** A picked image not saved yet: its preview link. */
   preview: string | null;
-  onPick: (hit: ImageHit, source: string) => void;
+  onPick: (pick: ImagePick, preview: string) => void;
   /** Back to the image the word had before picking. */
   onUndo: () => void;
 }
@@ -51,7 +51,7 @@ export function ImageChooser({ wordId, imgUrl, preview, onPick, onUndo }: ImageC
       </Group>
       {preview !== null && (
         <Text size="xs" c="dimmed">
-          New image from Pixabay: kept when you save.
+          New image: kept when you save.
         </Text>
       )}
       <ImagePickerModal opened={opened} onClose={close} wordId={wordId} onPick={onPick} />

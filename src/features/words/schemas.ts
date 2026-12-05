@@ -97,7 +97,10 @@ export interface WordUpdate {
   img_desc?: string | null;
 }
 
-/** An image picked from the search results: where it was found, and its id there. */
+/**
+ * An image picked from the search results: where it was found, and its id there. Or, with source "used", an image
+ * from `used_before`: the id is the word it's saved with.
+ */
 export interface ImagePick {
   source: string;
   id: string;
