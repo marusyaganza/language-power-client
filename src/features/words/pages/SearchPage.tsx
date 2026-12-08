@@ -10,6 +10,7 @@ import { QueryLinks } from "../components/QueryLinks";
 import { SearchBar } from "../components/SearchBar";
 import { SearchLimit } from "../components/SearchLimit";
 import { WordCard } from "../components/WordCard";
+import { parseSearchView, queryToRun, searchViewParams } from "../lib/searchView";
 import { useSaveWord, useWordSearch } from "../queries";
 import classes from "./SearchPage.module.css";
 
@@ -17,12 +18,15 @@ export function SearchPage() {
   const { language, SUPPORTED_LANGUAGES } = useLanguage();
   const languageLabel = SUPPORTED_LANGUAGES.find((l) => l.value === language)?.label ?? language;
   const [searchParams, setSearchParams] = useSearchParams();
-  const query = searchParams.get("query") ?? "";
-  const search = useWordSearch(query, language);
+  const view = parseSearchView(searchParams);
+  const query = view.query;
+  // After a language switch the query stays in the box but isn't searched until the user submits it.
+  const runQuery = queryToRun(view, language);
+  const search = useWordSearch(runQuery, language);
   const { mutate: save, isPending: isSaving } = useSaveWord();
 
   function handleSearch(newQuery: string) {
-    setSearchParams({ query: newQuery });
+    setSearchParams(searchViewParams(newQuery, language));
   }
 
   return (
@@ -56,6 +60,10 @@ export function SearchPage() {
               </Text>
             </Stack>
           </Paper>
+        ) : runQuery === "" ? (
+          <Text c="dimmed" ta="center">
+            Press Enter to search "{query}" in {languageLabel}.
+          </Text>
         ) : (
           <QueryState
             query={search}
