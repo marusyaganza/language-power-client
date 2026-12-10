@@ -202,7 +202,7 @@ Without `SENTRY_AUTH_TOKEN` the build makes no source maps at all, so they are n
 
 Unit tests cover pure logic: form-to-request transforms, URL state, game progress and availability rules, settings forms, search limits, when audio can be generated, what the form sends for a picked image, which languages are offered, Korean input-method handling, error parsing and the API client. They don't need a running backend. End-to-end tests (Cypress) run the built app against the real API in mock mode; [cypress/README.md](cypress/README.md) explains how to run them.
 
-CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests and build on every push to `main` and on pull requests. The end-to-end tests (`.github/workflows/e2e.yml`) run nightly and on demand, against the API's published Docker image, pinned to a version.
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests and build on every push to `main` and on pull requests. The end-to-end tests (`.github/workflows/e2e.yml`) run at the same times, and nightly, against the latest published Docker image of the API.
 
 ## Related backend
 

@@ -4,7 +4,9 @@ Cypress drives the built app against the real API in mock mode (`USE_MOCKS=true`
 API keys and call no outside services. Each test signs up its own user (`cy.signUp()`), so tests share no
 data and the database never needs a reset.
 
-In CI, `.github/workflows/e2e.yml` runs the API's published image. Locally:
+In CI, `.github/workflows/e2e.yml` runs them on pull requests, on pushes to `main` and nightly, against the
+latest API image (the API repo's `main`). To test against another API version, start the workflow by hand
+and give its image tag. Locally:
 
 1. Start Postgres and Redis (the API repo's `docker-compose.yml`).
 2. Start the API on port 8000 in mock mode, with its own database, so test users stay out of your
