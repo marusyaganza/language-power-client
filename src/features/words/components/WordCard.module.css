@@ -68,6 +68,12 @@
     color: var(--app-signal);
 }
 
+/* The user's own text: line breaks kept, long links wrapped. */
+.longText {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
 .stem {
     font-family: var(--app-font-ui);
     font-size: 0.75rem;

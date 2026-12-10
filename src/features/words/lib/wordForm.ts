@@ -28,6 +28,8 @@ export interface WordFormValues {
   /** That image's preview link, to show it on the form (the source's own URL, never saved). */
   imgPreview: string | null;
   imgDesc: string;
+  etymology: string;
+  notes: string;
 }
 
 export function emptyWordForm(): WordFormValues {
@@ -45,6 +47,8 @@ export function emptyWordForm(): WordFormValues {
     imgPick: null,
     imgPreview: null,
     imgDesc: "",
+    etymology: "",
+    notes: "",
   };
 }
 
@@ -63,6 +67,8 @@ export function wordToFormValues(word: Word): WordFormValues {
     imgPick: null,
     imgPreview: null,
     imgDesc: word.img_desc ?? "",
+    etymology: word.etymology ?? "",
+    notes: word.notes ?? "",
   };
 }
 
@@ -157,6 +163,8 @@ export function toWordCreate(values: WordFormValues, language: string): WordCrea
     audio_url: emptyToNull(values.audioUrl),
     img_url: emptyToNull(values.imgUrl),
     img_desc: emptyToNull(values.imgDesc),
+    etymology: emptyToNull(values.etymology),
+    notes: emptyToNull(values.notes),
     gender: genderFromFl(values.fl),
   };
 }
@@ -172,6 +180,8 @@ export function toWordUpdate(values: WordFormValues, language: string): WordUpda
     ...(values.audioToken !== null ? { audio_token: values.audioToken } : { audio_url: emptyToNull(values.audioUrl) }),
     ...(values.imgPick !== null ? { img_pick: values.imgPick } : { img_url: emptyToNull(values.imgUrl) }),
     img_desc: emptyToNull(values.imgDesc),
+    etymology: emptyToNull(values.etymology),
+    notes: emptyToNull(values.notes),
   };
 }
 
@@ -200,6 +210,8 @@ export const WORD_LIMITS = {
   exampleLength: 500,
   url: 2048,
   imgDesc: 1000,
+  etymology: 2000,
+  notes: 2000,
 } as const;
 
 /** Characters as the server counts them (code points, like Python's len()), after trimming. */
@@ -255,5 +267,7 @@ export function wordFormValidation(mode: WordFormMode, language: string) {
     audioUrl: urlError,
     imgUrl: urlError,
     imgDesc: (value: string) => tooLong(value, WORD_LIMITS.imgDesc),
+    etymology: (value: string) => tooLong(value, WORD_LIMITS.etymology),
+    notes: (value: string) => tooLong(value, WORD_LIMITS.notes),
   };
 }

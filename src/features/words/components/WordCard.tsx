@@ -70,6 +70,24 @@ export function WordCard({ word, onSave, onEdit, onDelete, isSaving }: WordCardP
                 <ExampleList examples={word.examples} />
               </Stack>
             )}
+
+            {word.etymology && (
+              <Stack gap={6}>
+                <span className="app-label">Etymology</span>
+                <Text size="sm" className={classes.longText}>
+                  {word.etymology}
+                </Text>
+              </Stack>
+            )}
+
+            {word.notes && (
+              <Stack gap={6}>
+                <span className="app-label">Notes</span>
+                <Text size="sm" className={classes.longText}>
+                  {word.notes}
+                </Text>
+              </Stack>
+            )}
           </Stack>
 
           {word.img_url && (

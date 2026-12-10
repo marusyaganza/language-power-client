@@ -1,4 +1,4 @@
-import { Button, Group, Select, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Group, Select, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { HelpLabel } from "@/shared/components/HelpLabel";
 import { preventSubmitWhileComposing } from "@/shared/lib/ime";
@@ -113,6 +113,8 @@ export function WordForm({
           <TextInput label={<HelpLabel label="Image URL" help={IMG_URL_HELP} />} placeholder="Optional" {...form.getInputProps("imgUrl")} />
         )}
         <TextInput label="Image description" placeholder="Optional" {...form.getInputProps("imgDesc")} />
+        <Textarea label="Etymology" placeholder="Optional" autosize minRows={2} {...form.getInputProps("etymology")} />
+        <Textarea label="Notes" placeholder="Optional" autosize minRows={2} {...form.getInputProps("notes")} />
 
         <Group justify="flex-end">
           {onCancel && (
