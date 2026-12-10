@@ -42,4 +42,4 @@ Chrome's own input-method handling through the DevTools protocol:
 - `cy.pressEnter()`: a real Enter, which submits a form unless the app stops it
 
 This works in Chrome and Electron only, so `npm run e2e` uses Chrome. Each test of this kind was checked
-by removing the app's guard (`preventSubmitWhileComposing`): the test then fails.
+by removing the app's guard (from `src/shared/lib/ime.ts`): the test then fails.
