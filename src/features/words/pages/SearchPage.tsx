@@ -62,7 +62,7 @@ export function SearchPage() {
           </Paper>
         ) : runQuery === "" ? (
           <Text c="dimmed" ta="center">
-            Press Enter to search "{query}" in {languageLabel}.
+            To look up "{query}" in {languageLabel}, use the search button above.
           </Text>
         ) : (
           <QueryState
