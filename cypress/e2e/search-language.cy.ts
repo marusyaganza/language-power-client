@@ -23,7 +23,7 @@ describe("search after a language switch", () => {
     cy.wait(500);
     cy.get("@search.all").should("have.length", 1);
     cy.findByRole("textbox", { name: "Search a word" }).should("have.value", "gato");
-    cy.findByText('Press Enter to search "gato" in English.').should("be.visible");
+    cy.findByText('To look up "gato" in English, use the search button above.').should("be.visible");
     cy.findByRole("heading", { name: "gato" }).should("not.exist");
 
     cy.findByRole("textbox", { name: "Search a word" }).type("{enter}");
@@ -35,7 +35,7 @@ describe("search after a language switch", () => {
 
   it("shows the earlier result again, without a request, after switching back", () => {
     cy.chooseLanguage("English");
-    cy.findByText('Press Enter to search "gato" in English.').should("be.visible");
+    cy.findByText('To look up "gato" in English, use the search button above.').should("be.visible");
     cy.chooseLanguage("Spanish");
 
     cy.findByRole("heading", { name: "gato" }).should("be.visible");
@@ -51,7 +51,7 @@ describe("search after a language switch", () => {
     // Back to the Spanish search, while English is still the study language.
     cy.go("back");
     cy.location("search").should("contain", "language=es");
-    cy.findByText('Press Enter to search "gato" in English.').should("be.visible");
+    cy.findByText('To look up "gato" in English, use the search button above.').should("be.visible");
     cy.wait(500);
     cy.get("@search.all").should("have.length", 2);
   });
