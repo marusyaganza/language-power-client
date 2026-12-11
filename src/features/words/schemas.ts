@@ -24,6 +24,9 @@ export const wordSchema = z.object({
   saved: z.boolean().default(false),
   gender: z.enum(["masculine", "feminine", "both"]).nullable().optional(),
   offensive: z.boolean().default(false),
+  /** The user's own text about the word. */
+  notes: z.string().nullable().optional(),
+  etymology: z.string().nullable().optional(),
 });
 export type Word = z.infer<typeof wordSchema>;
 
@@ -82,6 +85,8 @@ export interface WordCreate {
   gender?: "masculine" | "feminine" | "both" | null;
   examples?: Example[];
   offensive?: boolean;
+  notes?: string | null;
+  etymology?: string | null;
 }
 
 // WordUpdate — fields left out are unchanged.
@@ -95,6 +100,8 @@ export interface WordUpdate {
   /** An image from GET /images/search: the server downloads and stores it and sets `img_url`. Never sent with `img_url`. */
   img_pick?: ImagePick;
   img_desc?: string | null;
+  notes?: string | null;
+  etymology?: string | null;
 }
 
 /**

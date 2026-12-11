@@ -89,6 +89,8 @@ describe("toWordCreate", () => {
       audio_url: null,
       img_url: null,
       img_desc: null,
+      etymology: null,
+      notes: null,
       gender: "masculine",
     });
   });
@@ -135,7 +137,24 @@ describe("wordToFormValues / toWordUpdate", () => {
       audio_url: null,
       img_url: "https://img/whale.png",
       img_desc: "A blue whale",
+      etymology: null,
+      notes: null,
     });
+  });
+
+  it("sends etymology and notes with their line breaks, and null once cleared", () => {
+    const saved = { ...word, etymology: "From Latin ballaena.", notes: "Feminine,\neven for a male." };
+    const values = wordToFormValues(saved);
+    expect(toWordUpdate(values, "es")).toMatchObject({ etymology: saved.etymology, notes: saved.notes });
+    expect(toWordUpdate({ ...values, etymology: "", notes: " \n " }, "es")).toMatchObject({
+      etymology: null,
+      notes: null,
+    });
+  });
+
+  it("creates a word with its etymology and notes", () => {
+    const values = { ...emptyWordForm(), name: "galore", fl: "adjective", defs: ["in plenty"], etymology: "Irish", notes: "a\nb" };
+    expect(toWordCreate(values, "en")).toMatchObject({ etymology: "Irish", notes: "a\nb" });
   });
 
   it("applies a new main definition", () => {
@@ -240,6 +259,13 @@ describe("wordFormValidation limits", () => {
     expect(edit.audioUrl("ftp://example.com/a.mp3")).toBe("Enter a full link, starting with http:// or https://");
     expect(edit.imgDesc("a".repeat(1000))).toBeNull();
     expect(edit.imgDesc("a".repeat(1001))).toBe("At most 1,000 characters");
+  });
+
+  it("limits etymology and notes to 2,000 characters each", () => {
+    for (const validate of [edit.etymology, edit.notes]) {
+      expect(validate("a".repeat(2000))).toBeNull();
+      expect(validate("a".repeat(2001))).toBe("At most 2,000 characters");
+    }
   });
 });
 
