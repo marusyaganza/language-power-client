@@ -45,8 +45,13 @@ export function useWordSearch(query: string, language: string) {
       }
     },
     enabled: query !== "",
-    // Every request uses up a search on the demo, so a result is kept for the whole visit and never
-    // refetched. Saves and deletes update its `saved` flags in place.
+    // Every request uses up a search on the demo. The API gives it back when the dictionary fails (503),
+    // but not when the response is lost on the way (network error, proxy timeout) or the API itself fails
+    // (500), and a retry repeats a slow or failing dictionary call. So a failed search isn't retried on
+    // its own: the page offers a button instead.
+    retry: false,
+    // For the same reason a result is kept for the whole visit and never refetched. Saves and deletes
+    // update its `saved` flags in place.
     staleTime: Infinity,
     gcTime: Infinity,
   });

@@ -74,7 +74,7 @@ The client is the top box: it renders the UI and keeps server data in TanStack Q
 - **Shareable view state lives in the URL**: vocabulary search, page and sort, and game mode survive reloads and can be linked.
 - **Per-user preferences** (theme, study language, sound) are kept in `localStorage`, keyed by user id.
 
-Dictionary search results are kept for the whole visit and never refetched, because on the demo every search request uses up one of the account's searches. For the same reason the search is a `POST`: browsers don't send the session cookie with a cross-site `POST`, so another site can't spend them. Saving or deleting a word updates the `saved` flag in the cached results instead.
+Dictionary search results are kept for the whole visit and never refetched, because on the demo every search request uses up one of the account's searches. For the same reason the search is a `POST`: browsers don't send the session cookie with a cross-site `POST`, so another site can't spend them. Saving or deleting a word updates the `saved` flag in the cached results instead. A failed search isn't retried on its own either: a response lost on the way still uses up a search, so the page offers a "Try again" button, only when trying again can help (a network error or a server error, not a search limit).
 
 Starting a game creates a session on the backend (`POST`), so its query runs once per visit: no background refetch, no retry, not abortable. It is dropped when the page unmounts. Asking for the result ends the session and is safe to repeat. Sending an answer is too: the backend grades each question once and answers a repeat with the first grade, so after a network or server error the answer is sent again up to twice. If the backend has dropped the session (20 minutes without an answer), the game stops and explains which answers were saved before sending the player back to the games list. A copy in `sessionStorage` lets a reload resume the game, and opening the games list clears it, so clicking a game card always starts a new session.
 
@@ -153,9 +153,21 @@ The client calls the API on its own origin under `/api`, and a proxy forwards th
 
 In production the rewrite is also signed: Netlify adds an `X-Nf-Sign` header to every request it forwards, and the API rejects requests without a valid one, so it can only be reached through the site.
 
-Both Netlify sites (private and demo) build from this repo. `netlify.toml` can't read environment variables, so the build command writes each site's `API_ORIGIN` into the rewrite rule, and fails if it isn't set. `netlify.toml` also sets security headers: a Content-Security-Policy that allows only the site's own scripts and requests (plus Google Fonts, images and audio from any `https:` host, since users can add their own links, and audio from `data:` URLs for generated-audio previews), `X-Content-Type-Options` and `Referrer-Policy`.
+Both Netlify sites (private and demo) build from this repo. `netlify.toml` can't read environment variables, so the build command writes each site's `API_ORIGIN` into the rewrite rule, and fails if it isn't set. `netlify.toml` also sets security headers: a Content-Security-Policy that allows only the site's own scripts and requests (plus Google Fonts, images and audio from any `https:` host, since users can add their own links, and audio from `data:` URLs for generated-audio previews), `X-Content-Type-Options`, `Referrer-Policy` and `Cross-Origin-Opener-Policy`.
 
 There are no feature flags in the client. Runtime settings that belong to the backend are fetched from it: `/auth/config` says whether sign-up is enabled and open today, whether the dictionary is mocked, which study languages and audio engines are on, whether image search is on, and the demo's limits (searches per language, account lifetime), which are `null` on the private deployment.
+
+### Netlify site variables
+
+Set in each site's settings on Netlify. The build fails without `API_ORIGIN`; without `API_SIGNATURE_TOKEN` the site builds, but the API rejects every request.
+
+| Variable | Sites | Secret | Notes |
+| -------- | ----- | ------ | ----- |
+| `API_ORIGIN` | both | no | The API's Cloud Run URL, without a trailing slash. Written into the `/api/*` rewrite at build time |
+| `API_SIGNATURE_TOKEN` | both | yes | Signs every proxied request (`X-Nf-Sign`). The same value as the API's `PROXY_SIGNATURE_SECRET` on that deployment |
+| `VITE_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | demo | `SENTRY_AUTH_TOKEN` only | Error reporting; see [Error reporting](#error-reporting) |
+
+`NODE_VERSION` and `VITE_SENTRY_ENVIRONMENT` are set in `netlify.toml`.
 
 ### Auth and cookies
 
@@ -216,7 +228,7 @@ Almost every flow depends on this API: accounts, dictionary search, vocabulary a
 - Most features require a signed-in user
 - The demo limits dictionary searches (10 per language per account) to stay within Merriam-Webster's free plan
 - Korean, audio generation and image search are in beta and not on the demo
-- No end-to-end tests yet. Automated tests cover pure logic only
+- Unit tests cover pure logic only; components are tested end to end, with Cypress against the API in mock mode
 - UI and API may still change during active development
 
 ## License
