@@ -83,3 +83,57 @@ describe("New Korean word", () => {
     cy.get("@save.all").should("have.length", 1);
   });
 });
+
+describe("Editing a Korean word", () => {
+  beforeEach(() => {
+    cy.signUp();
+    cy.seedWords("ko", ["가게"]);
+    cy.visit("/words/vocabulary");
+    cy.chooseLanguage("Korean (beta)");
+    cy.intercept("PATCH", "/api/words/*").as("update");
+    cy.findByRole("button", { name: "Edit word" }).click();
+    cy.findByRole("dialog", { name: 'Edit "가게"' }).should("be.visible");
+  });
+
+  it("doesn't save on the Enter that finishes a syllable, and saves the whole text after it", () => {
+    cy.findByRole("textbox", { name: "Definition 1" }).clear().should("be.focused");
+    cy.imeType("작은 가", "게");
+    cy.pressEnter();
+
+    cy.wait(500);
+    cy.get("@update.all").should("have.length", 0);
+    cy.findByRole("dialog", { name: 'Edit "가게"' }).should("be.visible");
+
+    cy.imeCommit("게");
+    cy.pressEnter();
+
+    cy.wait("@update").its("request.body.defs").should("deep.equal", ["작은 가게"]);
+    cy.findByRole("dialog").should("not.exist");
+    cy.findByText("작은 가게").should("be.visible");
+    cy.get("@update.all").should("have.length", 1);
+  });
+
+  it("doesn't search for images on the Enter that finishes a syllable, and never saves the word from there", () => {
+    cy.intercept("GET", "/api/images/search*").as("imageSearch");
+    cy.findByRole("button", { name: "Add image" }).click();
+    // Opens with the word's English meaning already searched.
+    cy.wait("@imageSearch").its("request.query.q").should("eq", "shop");
+
+    cy.findByRole("textbox", { name: "Search for" }).clear().should("be.focused");
+    cy.imeType("가", "게");
+    cy.pressEnter();
+
+    cy.wait(500);
+    cy.get("@imageSearch.all").should("have.length", 1);
+
+    cy.imeCommit("게");
+    cy.pressEnter();
+
+    cy.wait("@imageSearch").its("request.query.q").should("eq", "가게");
+    cy.findByRole("button", { name: /^Use image 1,/ }).should("exist");
+    // The word form is behind the picker: Enter in the search box must not submit it.
+    cy.findByRole("dialog", { name: "Find an image" }).should("be.visible");
+    cy.get("@imageSearch.all").should("have.length", 2);
+    cy.get("@update.all").should("have.length", 0);
+  });
+});
