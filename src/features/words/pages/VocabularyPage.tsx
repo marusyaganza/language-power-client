@@ -59,6 +59,14 @@ const SORT_ORDER_ICONS = {
   name: { asc: IconSortAscendingLetters, desc: IconSortDescendingLetters },
 } satisfies Record<VocabularySortBy, Record<SortOrder, unknown>>;
 
+/** Mantine's pagination controls show only an icon; these are their accessible names. */
+const PAGINATION_CONTROL_LABELS = {
+  first: "First page",
+  previous: "Previous page",
+  next: "Next page",
+  last: "Last page",
+} as const;
+
 export function VocabularyPage() {
   // Search, page and sorting live in the URL (?q=&page=&sort=&order=) so they survive reloads and links.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -226,6 +234,7 @@ export function VocabularyPage() {
                     onChange={(next) => changeView({ page: next })}
                     total={total_pages}
                     siblings={paginationSiblings}
+                    getControlProps={(control) => ({ "aria-label": PAGINATION_CONTROL_LABELS[control] })}
                   />
                 </Group>
               )}
