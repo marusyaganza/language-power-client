@@ -7,10 +7,9 @@ dist/
 # Logs
 *.log
 
-# Environment files (only the example is committed)
+# Environment files (local overrides; the app needs none, see src/config.ts)
 .env
 .env.*
-!.env.example
 
 # Tool caches
 *.tsbuildinfo

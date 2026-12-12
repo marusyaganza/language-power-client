@@ -10,6 +10,7 @@ import { QueryLinks } from "../components/QueryLinks";
 import { SearchBar } from "../components/SearchBar";
 import { SearchLimit } from "../components/SearchLimit";
 import { WordCard } from "../components/WordCard";
+import { canRetrySearch } from "../lib/searchRetry";
 import { parseSearchView, queryToRun, searchViewParams } from "../lib/searchView";
 import { useSaveWord, useWordSearch } from "../queries";
 import classes from "./SearchPage.module.css";
@@ -69,6 +70,7 @@ export function SearchPage() {
             query={search}
             // 429s are the demo's search limits; their messages say which one.
             errorTitle={isApiError(search.error) && search.error.status === 429 ? "Search limit reached" : "Search failed"}
+            canRetry={canRetrySearch}
             isEmpty={(data) =>
               data.words.length === 0 && data.suggestions.length === 0 && data.mock_queries.length === 0
             }

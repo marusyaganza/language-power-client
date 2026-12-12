@@ -34,11 +34,22 @@ function rememberDemoSession(queryClient: QueryClient) {
   if (queryClient.getQueryData<AuthConfig>(authKeys.config())?.account_ttl_hours != null) markDemoSession();
 }
 
+/**
+ * A login or sign-up can follow another account's session in the same tab without a logout: a demo
+ * account expires, the login page offers "Sign up again". Nothing of that account may remain, like its
+ * search results (kept for the whole visit, with its saved words marked) or its game in progress.
+ */
+function forgetPreviousUser(queryClient: QueryClient) {
+  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== authKeys.all[0] });
+  clearSessionStorage(); // in-progress game
+}
+
 export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: login,
     onSuccess: (user) => {
+      forgetPreviousUser(queryClient);
       queryClient.setQueryData(authKeys.currentUser(), user);
       rememberDemoSession(queryClient);
     },
@@ -50,6 +61,7 @@ export function useSignup() {
   return useMutation({
     mutationFn: signup,
     onSuccess: () => {
+      forgetPreviousUser(queryClient);
       // Signup may or may not start a session; let the next protected route ask the server.
       queryClient.removeQueries({ queryKey: authKeys.currentUser() });
       rememberDemoSession(queryClient);
