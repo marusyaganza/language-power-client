@@ -39,6 +39,9 @@ Code moves to `src/shared/` only once two features need it.
 - **Forms use `@mantine/form`.** Create and edit share one form and a pure function that builds the request. Korean is typed with an input method: Enter that finishes a syllable must not submit (`src/shared/lib/ime.ts`).
 - **Styling uses theme tokens only** (`var(--app-*)` or Mantine color names), no hex in components. Style props for spacing, CSS modules for visuals. New button looks go through a theme variant (`variant="sage"`) or `mod={{ 'hover-fill': ... }}`. Itim for content, Jost for UI; never bold Itim. Check both themes: dark is the default.
 - **Highlights are never gray.** Selected and active states use a solid sage fill (as `variant="sage"`), not a translucent tint, which turns gray on navy. Green and red are kept for grading.
+- **Accessibility: the app targets WCAG 2.2 Level AA.** Say it *targets* AA, never that it *meets* it: automated checks cover only part of it. Contrast at least 4.5:1 for text and 3:1 for large text and UI parts, in both themes.
+- **Every control has a name.** An icon-only control gets an `aria-label`. Mantine renders some controls with an icon and no name, so set their labels: `getControlProps` on `Pagination`, `aria-label` on `ActionIcon`. The theme already names Modal and Notification close buttons and underlines links in text (`src/theme/theme.ts`): keep those defaults. Lint (`jsx-a11y-x`) checks raw JSX only and can't see what a Mantine component renders.
+- **Every new page, modal or toast gets an axe check** in `cypress/e2e/a11y.cy.ts` (`cy.checkA11y`), in both themes. Serious and critical violations fail the test (`cypress/README.md`).
 - **Components:** named exports, one per file, PascalCase, CSS module next to the component. No `any`. Imports use `@/` across folders and relative paths within a feature.
 - **Tests:** Vitest for pure logic; Cypress for flows. Test what is likely to break; don't chase coverage.
 - **Scope:** a change touches only what its task needs. Mention unrelated problems instead of fixing them.
@@ -50,7 +53,7 @@ Check in this order:
 1. A request that spends something (demo search, game session, audio generation) able to run twice: refetch, retry, StrictMode, double submit.
 2. The contract: a response not parsed by a schema, or a schema that no longer matches the backend.
 3. Cache correctness: a query key missing an input, or a mutation that leaves stale data.
-4. Accessibility: labels, keyboard use, focus, contrast in both themes.
+4. Accessibility, against WCAG 2.2 AA: a control without a name (read what a Mantine component renders, not only the JSX), keyboard use and focus, contrast in both themes, a new screen without an axe check.
 5. Everything else: bugs, missing tests for logic likely to break, unclear names.
 
 Skip formatting and style that ESLint and TypeScript already enforce.
