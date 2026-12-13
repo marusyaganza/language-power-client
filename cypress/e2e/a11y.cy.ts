@@ -1,0 +1,143 @@
+// axe on every main screen, in both themes (support/a11y.ts). The app targets WCAG 2.2 Level AA; axe checks
+// part of it, and serious or critical violations fail. `gato` is one of the mock dictionary's Spanish entries.
+
+const THEMES = ["light", "dark"] as const;
+
+/**
+ * Words saved straight through the API, so seeding spends no searches: 11 make two vocabulary pages, and
+ * each has what every game needs (a gender, a picture, audio). The files aren't real; axe doesn't play them.
+ */
+function seedPlayableWords() {
+  const origin = Cypress.config("baseUrl");
+  for (let i = 0; i < 11; i++) {
+    const name = `palabra${String(i).padStart(2, "0")}`;
+    cy.request("POST", "/api/words/save", {
+      uuid: `e2e-${name}`,
+      name,
+      language: "es",
+      fl: "noun",
+      defs: [`meaning number ${i}`],
+      gender: i % 2 ? "feminine" : "masculine",
+      img_url: `${origin}/favicon.ico`,
+      img_desc: `picture for ${name}`,
+      audio_url: `${origin}/e2e-missing-audio.mp3`,
+    })
+      .its("status")
+      .should("eq", 201);
+  }
+}
+
+/** Waits for a modal to finish fading in: halfway, axe would measure the contrast of see-through text. */
+function dialogShown() {
+  cy.findByRole("dialog").should("be.visible").and("have.css", "opacity", "1");
+}
+
+const GAMES: { name: string; answer: () => void }[] = [
+  { name: "Pick the Meaning", answer: () => cy.findAllByRole("radio").first().check({ force: true }) },
+  { name: "Pick the Word", answer: () => cy.findAllByRole("radio").first().check({ force: true }) },
+  { name: "Type the Word", answer: () => cy.findByRole("textbox", { name: "Your answer" }).type("x") },
+  { name: "Listen & Type", answer: () => cy.findByRole("textbox", { name: "Your answer" }).type("x") },
+  { name: "Name the Picture", answer: () => cy.findByRole("textbox", { name: "Your answer" }).type("x") },
+  { name: "Noun Gender", answer: () => cy.findAllByRole("checkbox").first().check({ force: true }) },
+];
+
+for (const theme of THEMES) {
+  describe(`Accessibility, ${theme} theme`, () => {
+    /** Visits a page and checks that the theme under test is the one shown. */
+    function visit(url: string) {
+      cy.visit(url);
+      cy.get("html").should("have.attr", "data-mantine-color-scheme", theme);
+    }
+
+    function check(screen: string) {
+      cy.checkA11y(`${screen} (${theme})`);
+    }
+
+    beforeEach(() => {
+      cy.emulateColorScheme(theme);
+    });
+
+    afterEach(() => {
+      cy.emulateColorScheme(null);
+    });
+
+    it("landing, login and sign-up", () => {
+      visit("/");
+      cy.findByRole("heading", { level: 1 }).should("be.visible");
+      check("landing");
+
+      visit("/login");
+      // The link appears once the server says signup is open.
+      cy.findByRole("link", { name: "Sign up" }).should("be.visible");
+      check("login");
+
+      visit("/signup");
+      cy.findByRole("button", { name: "Sign up" }).should("be.visible");
+      check("sign-up");
+    });
+
+    it("search with a result, and a toast", () => {
+      cy.signUp();
+      visit("/words/search?query=gato");
+      cy.findByRole("heading", { name: "gato" }).should("be.visible");
+      check("search with a result");
+
+      cy.findAllByRole("button", { name: "Save to vocabulary" }).first().click();
+      // Once it has slid in, as with a modal.
+      cy.findByText('"gato" saved to vocabulary')
+        .closest(".mantine-Notification-root")
+        .should("be.visible")
+        .and("have.css", "opacity", "1");
+      check("search, word saved (toast)");
+    });
+
+    it("vocabulary, both pages, and the word form", () => {
+      cy.signUp();
+      seedPlayableWords();
+      visit("/words/vocabulary?sort=name");
+      cy.findByRole("heading", { name: "palabra00" }).should("be.visible");
+      check("vocabulary, page 1");
+
+      cy.findByRole("button", { name: "Next page" }).click();
+      cy.findByRole("heading", { name: "palabra10" }).should("be.visible");
+      check("vocabulary, page 2");
+
+      cy.findByRole("button", { name: "Edit word" }).click();
+      dialogShown();
+      check("word form modal");
+
+      visit("/words/new");
+      cy.findByLabelText(/^word/i, { selector: "input" }).should("be.visible");
+      check("new word page");
+    });
+
+    it("games list and schedule settings", () => {
+      cy.signUp();
+      seedPlayableWords();
+      visit("/games");
+      cy.findByRole("link", { name: /Pick the Meaning/ }).should("be.visible");
+      check("games list");
+
+      cy.findByRole("button", { name: "Schedule settings" }).click();
+      dialogShown();
+      check("schedule settings modal");
+    });
+
+    for (const game of GAMES) {
+      it(`${game.name}: question and feedback`, () => {
+        cy.signUp();
+        seedPlayableWords();
+        // Review mode plays any saved word, due or not.
+        visit("/games?mode=review");
+        cy.findByRole("link", { name: new RegExp(game.name) }).click();
+        cy.findByRole("progressbar", { name: /^Question 1 of / }).should("exist");
+        check(`${game.name}, question`);
+
+        game.answer();
+        cy.findByRole("button", { name: "Check" }).click();
+        cy.findByRole("button", { name: "Continue" }).should("be.visible");
+        check(`${game.name}, feedback`);
+      });
+    }
+  });
+}

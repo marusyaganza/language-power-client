@@ -1,7 +1,7 @@
 // Dark-first theme; the light scheme keeps the same hues and overrides tokens in cssVariablesResolver.
 import {
   createTheme, Button, Card, Paper, Input, InputWrapper, SegmentedControl,
-  Pagination, Badge, Tooltip, Combobox, Modal, ActionIcon, Switch,
+  Pagination, Badge, Tooltip, Combobox, Modal, ActionIcon, Switch, Anchor, Notification,
   type MantineColorsTuple,
 } from "@mantine/core";
 import classes from "./components.module.css";
@@ -56,6 +56,9 @@ export const theme = createTheme({
       styles: { root: { ...uiFont, letterSpacing: "0.02em" } },
     }),
     ActionIcon: ActionIcon.extend({ defaultProps: { color: "gray" } }),
+    // A link in a sentence can't be told apart by colour alone: no shade of rose is 3:1 against the dimmed
+    // text and still readable on the page (WCAG 1.4.1). Links outside sentences set their own underline.
+    Anchor: Anchor.extend({ defaultProps: { underline: "always" } }),
     Card: Card.extend({
       defaultProps: { withBorder: true },
       styles: {
@@ -68,11 +71,14 @@ export const theme = createTheme({
     }),
     Paper: Paper.extend({ styles: { root: { backgroundColor: "var(--app-surface)" } } }),
     Modal: Modal.extend({
+      // Mantine's close buttons show only an icon and come without a name.
+      defaultProps: { closeButtonProps: { "aria-label": "Close" } },
       styles: {
         content: { backgroundColor: "var(--app-surface)", border: "1px solid var(--app-border)" },
         header: { backgroundColor: "var(--app-surface)" },
       },
     }),
+    Notification: Notification.extend({ defaultProps: { closeButtonProps: { "aria-label": "Close notification" } } }),
     Input: Input.extend({ classNames: { input: classes.input }, styles: { input: uiFont } }),
     InputWrapper: InputWrapper.extend({
       styles: { label: uiFont, description: uiFont, error: uiFont },
@@ -152,6 +158,7 @@ export function cssVariablesResolver() {
       "--mantine-color-dimmed": "#55557F",
       // Mantine's light/subtle variants use the primary shade (5) as text: too light on white.
       "--mantine-color-rose-light-color": "var(--mantine-color-rose-7)",
+      "--mantine-color-anchor": "var(--mantine-color-rose-7)", // rose-5 links are 3.55:1 on white
       "--mantine-color-olive-light-color": "var(--mantine-color-olive-7)",
       "--mantine-color-scarlet-light-color": "var(--mantine-color-scarlet-7)",
     },

@@ -45,3 +45,19 @@ Chrome's own input-method handling through the DevTools protocol:
 
 This works in Chrome and Electron only, so `npm run e2e` uses Chrome. Each test of this kind was checked
 by removing the app's guard (from `src/shared/lib/ime.ts`): the test then fails.
+
+## Accessibility
+
+`e2e/a11y.cy.ts` runs axe (`axe-core`) on every main screen, in the light and the dark theme. The app
+targets WCAG 2.2 Level AA, so axe runs only its rules tagged for WCAG A and AA (`wcag2a`, `wcag2aa`,
+`wcag21a`, `wcag21aa`, `wcag22aa`). Automated rules cover only part of WCAG; passing them doesn't mean the
+app meets it.
+
+- `cy.checkA11y("screen name")` checks the whole page as rendered. Serious and critical violations fail the
+  test; every violation, with the elements and axe's reason (for contrast, the measured ratio), is printed
+  in the terminal as `[a11y] <screen> | <impact> | <rule> | <count> | <help>`, and in the Cypress log.
+- `cy.emulateColorScheme("dark")` sets the system theme the app follows (a new user has no saved theme).
+  Chrome only, like the Korean typing commands.
+- Check a modal or a toast only once it has faded in (`opacity` 1): halfway, axe measures the contrast of
+  see-through text.
+- A new page or modal gets a check here.
