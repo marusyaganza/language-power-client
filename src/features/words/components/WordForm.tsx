@@ -1,12 +1,17 @@
 import { Button, Group, Select, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
+import { useAuthConfig } from "@/features/auth";
 import { HelpLabel } from "@/shared/components/HelpLabel";
 import { preventSubmitWhileComposing } from "@/shared/lib/ime";
+import { canGenerateExample, exampleRequest, withGeneratedExample } from "../lib/exampleGeneration";
 import { partOfSpeechOptions, wordFormValidation, type WordFormMode, type WordFormValues } from "../lib/wordForm";
 import { AudioGenerator } from "./AudioGenerator";
 import { DefsEditor } from "./DefsEditor";
 import { ImageChooser } from "./ImageChooser";
+import { useGenerateExample } from "../queries";
+import { ExampleLimit } from "./ExampleLimit";
 import { ExamplesEditor } from "./ExamplesEditor";
+import { GenerateExampleButton } from "./GenerateExampleButton";
 
 const AUDIO_URL_HELP =
   "A link to the word's pronunciation. Listen & Type only uses words that have one, so add it to practice " +
@@ -22,6 +27,8 @@ interface WordFormProps {
   language: string;
   /** The saved word's id, in `edit` mode: its image can then be searched for. */
   wordId?: number;
+  /** The word's other forms (a dictionary word's inflections), so AI examples that use them count. */
+  stems?: string[];
   /** Read once on mount; remount with a new `key` to edit a different word. */
   initialValues: WordFormValues;
   showTranslations: boolean;
@@ -36,6 +43,7 @@ export function WordForm({
   mode,
   language,
   wordId,
+  stems = [],
   initialValues,
   showTranslations,
   submitLabel,
@@ -45,6 +53,16 @@ export function WordForm({
 }: WordFormProps) {
   const form = useForm<WordFormValues>({ initialValues, validate: wordFormValidation(mode, language) });
   const { values } = form;
+  const { data: config } = useAuthConfig();
+  const generateExample = useGenerateExample();
+
+  function handleGenerateExample(defIndex: number) {
+    generateExample.mutate(
+      { request: exampleRequest(values, language, stems, defIndex), defIndex },
+      // The examples as they are when the answer comes, in case they were edited meanwhile.
+      { onSuccess: (example) => form.setFieldValue("examples", withGeneratedExample(form.getValues().examples, example)) },
+    );
+  }
 
   return (
     <form onSubmit={form.onSubmit(onSubmit)} onKeyDown={preventSubmitWhileComposing}>
@@ -63,6 +81,19 @@ export function WordForm({
             mainIndex={values.mainDefIndex}
             onDefsChange={(defs) => form.setFieldValue("defs", defs)}
             onMainIndexChange={(index) => form.setFieldValue("mainDefIndex", index)}
+            defAction={
+              config?.example_generation
+                ? (i) => (
+                    <GenerateExampleButton
+                      number={i + 1}
+                      loading={generateExample.isPending && generateExample.variables?.defIndex === i}
+                      // One at a time: two at once would be written without knowing about each other.
+                      disabled={generateExample.isPending || !canGenerateExample(values, i)}
+                      onClick={() => handleGenerateExample(i)}
+                    />
+                  )
+                : undefined
+            }
           />
           {form.errors.defs && (
             <Text c="red" size="sm">
@@ -77,6 +108,7 @@ export function WordForm({
             onExamplesChange={(examples) => form.setFieldValue("examples", examples)}
             hideTranslation={!showTranslations}
           />
+          <ExampleLimit language={language} />
           {form.errors.examples && (
             <Text c="red" size="sm">
               {form.errors.examples}

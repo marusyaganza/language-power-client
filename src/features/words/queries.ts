@@ -4,6 +4,8 @@ import { isApiError } from "@/api/errors";
 import {
   deleteWord,
   generateAudio,
+  generateExample,
+  getExampleLimits,
   getAudioVoices,
   getImageSuggestions,
   getSearchLimits,
@@ -13,13 +15,23 @@ import {
   searchWords,
   updateWord,
 } from "./api";
-import type { ImageType, SearchLimits, VocabularyParams, WordCreate, WordSearchResponse, WordUpdate } from "./schemas";
+import type {
+  ExampleLimits,
+  ExampleRequest,
+  ImageType,
+  SearchLimits,
+  VocabularyParams,
+  WordCreate,
+  WordSearchResponse,
+  WordUpdate,
+} from "./schemas";
 
 export const wordKeys = {
   all: ["words"] as const,
   searches: () => [...wordKeys.all, "search"] as const,
   search: (query: string, language: string) => [...wordKeys.searches(), { query, language }] as const,
   searchLimits: () => [...wordKeys.all, "search-limits"] as const,
+  exampleLimits: () => [...wordKeys.all, "example-limits"] as const,
   vocabularies: () => [...wordKeys.all, "vocabulary"] as const,
   vocabulary: (params: VocabularyParams) => [...wordKeys.vocabularies(), params] as const,
 };
@@ -201,5 +213,41 @@ export function useImageSearch(query: string, type: ImageType, enabled: boolean)
     // The server keeps each page for 24 hours; within a session the results don't change.
     staleTime: Infinity,
     retry: false, // a failed search shows its message and a Retry button instead
+  });
+}
+
+/** AI examples left per language; only fetched where they're limited (the demo). */
+export function useExampleLimits(enabled: boolean) {
+  return useQuery({
+    queryKey: wordKeys.exampleLimits(),
+    queryFn: ({ signal }) => getExampleLimits(signal),
+    enabled,
+  });
+}
+
+/**
+ * Asks AI for an example sentence. A mutation, so it never runs again on its own: each one uses up an
+ * example on the demo. `defIndex` is only for the form, to show which definition is loading.
+ */
+export function useGenerateExample() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ request }: { request: ExampleRequest; defIndex: number }) => generateExample(request),
+    onSuccess: (example, { request }) => {
+      queryClient.setQueryData<ExampleLimits>(
+        wordKeys.exampleLimits(),
+        (old) => old && { ...old, examples_left: { ...old.examples_left, [request.language]: example.examples_left } },
+      );
+    },
+    onError: (error) => {
+      // Refused by a limit: refetch the counts (a cheap request that uses up nothing).
+      const limited = isApiError(error) && error.status === 429;
+      if (limited) queryClient.invalidateQueries({ queryKey: wordKeys.exampleLimits() });
+      // The server's messages say what happened: a limit (429), no usable example (422), the AI busy or down.
+      notifications.show({
+        message: isApiError(error) && error.kind === "http" ? error.message : "Couldn't generate an example",
+        color: limited ? "yellow" : "red",
+      });
+    },
   });
 }

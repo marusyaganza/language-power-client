@@ -22,6 +22,7 @@ export function EditWordModal({ word, onClose }: EditWordModalProps) {
           mode="edit"
           language={word.language}
           wordId={wordId}
+          stems={word.stems}
           initialValues={wordToFormValues(word)}
           showTranslations={usesTranslations(word.language)}
           submitLabel="Save"

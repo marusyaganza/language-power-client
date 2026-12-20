@@ -24,6 +24,10 @@ export const authConfigSchema = z.object({
   audio_engines: z.array(z.string()).default([]),
   /** Whether a word's image can be searched for (personal deployment only). Missing from older servers: off. */
   image_search: z.boolean().default(false),
+  /** Whether AI can write example sentences. Missing from older servers: off. */
+  example_generation: z.boolean().default(false),
+  /** AI examples each account gets per language; null when unlimited (personal). Missing from older servers: null. */
+  examples_per_language: z.number().nullable().default(null),
 });
 export type AuthConfig = z.infer<typeof authConfigSchema>;
 

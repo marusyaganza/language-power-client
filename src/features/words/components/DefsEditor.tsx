@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ActionIcon, Button, Group, Radio, Stack, Text, TextInput, Tooltip } from "@mantine/core";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { HelpLabel } from "@/shared/components/HelpLabel";
@@ -13,9 +14,11 @@ interface DefsEditorProps {
   mainIndex: number;
   onDefsChange: (defs: string[]) => void;
   onMainIndexChange: (index: number) => void;
+  /** Drawn after a definition's main-definition choice, such as a button that acts on it. */
+  defAction?: (index: number) => ReactNode;
 }
 
-export function DefsEditor({ defs, mainIndex, onDefsChange, onMainIndexChange }: DefsEditorProps) {
+export function DefsEditor({ defs, mainIndex, onDefsChange, onMainIndexChange, defAction }: DefsEditorProps) {
   function updateDef(index: number, value: string) {
     const next = [...defs];
     next[index] = value;
@@ -58,6 +61,7 @@ export function DefsEditor({ defs, mainIndex, onDefsChange, onMainIndexChange }:
               aria-label={i === mainIndex ? "Main definition" : "Make this the main definition"}
             />
           </Tooltip>
+          {defAction?.(i)}
           <ActionIcon
             variant="subtle"
             color="scarlet"
