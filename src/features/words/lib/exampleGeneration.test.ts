@@ -60,6 +60,33 @@ describe("withGeneratedExample", () => {
     ]);
   });
 
+  it("fills an empty row in the middle when the last row is written", () => {
+    expect(
+      withGeneratedExample(
+        [
+          { text: "Hola.", translation: "" },
+          { text: "", translation: "" },
+          { text: "Adiós.", translation: "" },
+        ],
+        generated,
+      ),
+    ).toEqual([
+      { text: "Hola.", translation: "" },
+      { text: "Mi casa es azul.", translation: "My house is blue." },
+      { text: "Adiós.", translation: "" },
+    ]);
+  });
+
+  it("has a place for the example whenever the button is on", () => {
+    const full = Array.from({ length: WORD_LIMITS.examples }, () => ({ text: "x", translation: "" }));
+    const emptyInMiddle = full.with(1, { text: "", translation: "" });
+    expect(canGenerateExample(values({ name: "casa", defs: ["house"], examples: emptyInMiddle }), 0)).toBe(true);
+    expect(withGeneratedExample(emptyInMiddle, generated)[1]).toEqual({
+      text: "Mi casa es azul.",
+      translation: "My house is blue.",
+    });
+  });
+
   it("leaves no translation as an empty field", () => {
     expect(withGeneratedExample([], { ...generated, translation: null })).toEqual([
       { text: "Mi casa es azul.", translation: "" },

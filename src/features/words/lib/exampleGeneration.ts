@@ -27,11 +27,14 @@ export function canGenerateExample(values: WordFormValues, defIndex: number): bo
   return values.name.trim() !== "" && (values.defs[defIndex] ?? "").trim() !== "" && room;
 }
 
-/** The examples with the generated one in the last row if that row is empty, else in a new row. */
+/**
+ * The examples with the generated one in the last empty row, else in a new row. Any empty row counts,
+ * as in canGenerateExample: the button is on only when one of the two has a place for the example.
+ */
 export function withGeneratedExample(examples: ExampleDraft[], generated: GeneratedExample): ExampleDraft[] {
   const row = { text: generated.text, translation: generated.translation ?? "" };
-  const last = examples.at(-1);
-  if (last && isEmptyRow(last)) return [...examples.slice(0, -1), row];
+  const empty = examples.findLastIndex(isEmptyRow);
+  if (empty !== -1) return examples.with(empty, row);
   if (examples.length >= WORD_LIMITS.examples) return examples;
   return [...examples, row];
 }
