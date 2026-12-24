@@ -10,6 +10,8 @@ const personal: AuthConfig = {
   searches_per_language: null,
   audio_engines: ["google"],
   image_search: true,
+  example_generation: true,
+  examples_per_language: null,
 };
 const demo: AuthConfig = {
   signup_enabled: true,
@@ -19,6 +21,8 @@ const demo: AuthConfig = {
   searches_per_language: 10,
   audio_engines: [],
   image_search: false,
+  example_generation: false,
+  examples_per_language: null,
 };
 
 describe("demoNoticeItems", () => {

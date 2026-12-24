@@ -173,3 +173,31 @@ export const imageSuggestionsSchema = z.object({
   used_before: z.array(z.object({ word_id: z.number(), img_url: z.string() })),
 });
 export type ImageSuggestions = z.infer<typeof imageSuggestionsSchema>;
+
+// POST /examples/generate — one sense of a word, as the form has it (the word needn't be saved yet).
+export interface ExampleRequest {
+  name: string;
+  language: string;
+  fl: string;
+  definition: string;
+  /** The word's other forms, so the server recognises them in the sentence. */
+  stems: string[];
+  /** The form's examples: the new one is written to differ from them. */
+  existing_examples: string[];
+}
+
+export const generatedExampleSchema = z.object({
+  text: z.string(),
+  /** English; null for English sentences. */
+  translation: z.string().nullable(),
+  /** AI examples left in this language; null when unlimited. */
+  examples_left: z.number().nullable(),
+});
+export type GeneratedExample = z.infer<typeof generatedExampleSchema>;
+
+// GET /examples/limits
+export const exampleLimitsSchema = z.object({
+  limit: z.number().nullable(),
+  examples_left: z.record(z.string(), z.number().nullable()),
+});
+export type ExampleLimits = z.infer<typeof exampleLimitsSchema>;

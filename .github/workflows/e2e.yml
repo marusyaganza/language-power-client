@@ -91,6 +91,7 @@ jobs:
             --env SIGNUP_LIMIT=1000 \
             --env 'AUDIO_ENGINES=["google"]' \
             --env 'IMAGE_SEARCH_PROVIDERS=["pixabay"]' \
+            --env 'EXAMPLE_GENERATORS=["cloudflare"]' \
             --env DATABASE_URL=postgresql+psycopg://app_user:dev_password@localhost:5432/language_app \
             --env REDIS_URL=redis://localhost:6379/0 \
             --tmpfs /app/local-media:uid=10001,gid=10001 \

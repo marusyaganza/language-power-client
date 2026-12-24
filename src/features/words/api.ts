@@ -2,7 +2,9 @@ import { z } from "zod";
 import { apiFetch } from "@/api/http";
 import {
   engineVoicesSchema,
+  exampleLimitsSchema,
   generatedAudioSchema,
+  generatedExampleSchema,
   imageSearchSchema,
   imageSuggestionsSchema,
   searchLimitsSchema,
@@ -10,6 +12,7 @@ import {
   wordSchema,
   wordSearchResponseSchema,
   type AudioGenerateRequest,
+  type ExampleRequest,
   type ImageType,
   type VocabularyParams,
   type WordCreate,
@@ -68,4 +71,13 @@ export function searchImages(query: string, page: number, type: ImageType, signa
 /** What the image picker starts with for a saved word: its English meaning as the query. */
 export function getImageSuggestions(wordId: number, signal?: AbortSignal) {
   return apiFetch("/images/suggestions", { query: { word_id: wordId }, schema: imageSuggestionsSchema, signal });
+}
+
+/** One AI example sentence for a sense of a word. Each one uses up an example where they're limited. */
+export function generateExample(request: ExampleRequest) {
+  return apiFetch("/examples/generate", { method: "POST", body: request, schema: generatedExampleSchema });
+}
+
+export function getExampleLimits(signal?: AbortSignal) {
+  return apiFetch("/examples/limits", { schema: exampleLimitsSchema, signal });
 }

@@ -109,6 +109,16 @@ for (const theme of THEMES) {
       visit("/words/new");
       cy.findByLabelText(/^word/i, { selector: "input" }).should("be.visible");
       check("new word page");
+
+      // An AI example, then the toast when none could be written (the mock refuses "unwritable").
+      cy.findByLabelText(/^word/i, { selector: "input" }).type("unwritable");
+      cy.findByRole("textbox", { name: "Definition 1" }).type("a word no example is written for");
+      cy.findByRole("button", { name: "Write an example with AI for definition 1" }).click();
+      cy.findByText(/^Couldn't generate an example/)
+        .closest(".mantine-Notification-root")
+        .should("be.visible")
+        .and("have.css", "opacity", "1");
+      check("new word page, AI example failed (toast)");
     });
 
     it("games list and schedule settings", () => {
