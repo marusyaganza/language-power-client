@@ -10,7 +10,7 @@ describe("textFormValidation", () => {
 
   it("counts the body's characters as the server does, spaces included", () => {
     expect(textFormValidation.body("a".repeat(TEXT_LIMITS.body))).toBeNull();
-    expect(textFormValidation.body("a".repeat(TEXT_LIMITS.body) + " ")).toBe("At most 50,000 characters");
+    expect(textFormValidation.body("a".repeat(TEXT_LIMITS.body) + " ")).toBe("At most 100,000 characters");
     // An emoji is two UTF-16 units but one character.
     expect(textFormValidation.body("😀".repeat(TEXT_LIMITS.body))).toBeNull();
   });

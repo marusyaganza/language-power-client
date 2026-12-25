@@ -2,7 +2,7 @@
 import type { Text, TextCreate, TextUpdate } from "../schemas";
 
 // Mirrors the server's limits (texts/schemas.py), so a long paste is caught here instead of as a 422.
-export const TEXT_LIMITS = { title: 200, body: 50_000 } as const;
+export const TEXT_LIMITS = { title: 200, body: 100_000 } as const;
 
 export interface TextFormValues {
   title: string;
