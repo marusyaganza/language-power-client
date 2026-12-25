@@ -26,6 +26,7 @@ Language Power is a web app for language learners: look up words, save them to a
 - Generate pronunciation audio for a word that has none (beta): pick a voice, listen, and keep it by saving the word. A dictionary's own recording is never replaced
 - Find an image for a saved word (beta): search Pixabay starting from the word's English meaning, filter photos or illustrations, pick one, and keep it by saving the word
 - Browse the vocabulary with search, sorting and pagination kept in the URL
+- Save texts to read and learn words from (private deployment only): paste subtitles, lyrics or a dialogue, then list, edit and delete them. The pages appear only where the server has texts on (`GET /auth/config`)
 - Practise saved words in six games: Pick the Meaning, Pick the Word, Type the Word, Listen & Type, Name the Picture and Noun Gender (Spanish only)
 - Two game modes: spaced repetition (only words that are due) and review (any saved word)
 - Adjust the spaced repetition settings: learning steps, review intervals, strict mode, with presets
@@ -92,7 +93,7 @@ Code is organised by feature over a thin shared layer.
 | `src/api`        | `apiFetch` (fetch + Zod validation) and `ApiError`                                 |
 | `src/config.ts`  | The only module that reads environment variables                                   |
 | `src/context`    | Study language (the only React context)                                            |
-| `src/features`   | Feature modules: `landing` (public home page), `auth`, `words` (search and vocabulary), `games` |
+| `src/features`   | Feature modules: `landing` (public home page), `auth`, `words` (search and vocabulary), `games`, `texts` (texts to read, private deployments only) |
 | `src/shared`     | Components, hooks and helpers used by more than one feature, route paths          |
 | `src/theme`      | Mantine theme, design tokens, global styles                                        |
 

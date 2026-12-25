@@ -12,6 +12,7 @@ const personal: AuthConfig = {
   image_search: true,
   example_generation: true,
   examples_per_language: null,
+  texts: true,
 };
 const demo: AuthConfig = {
   signup_enabled: true,
@@ -23,6 +24,7 @@ const demo: AuthConfig = {
   image_search: false,
   example_generation: false,
   examples_per_language: null,
+  texts: false,
 };
 
 describe("demoNoticeItems", () => {

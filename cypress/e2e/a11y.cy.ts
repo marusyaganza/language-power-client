@@ -121,6 +121,39 @@ for (const theme of THEMES) {
       check("new word page, AI example failed (toast)");
     });
 
+    it("texts: list, reading, the form and its dialogs", () => {
+      cy.signUp();
+      cy.request("POST", "/api/texts", { title: "Berlín", language: "es", body: "¿Qué pasa?\nNada, aquí estamos." })
+        .its("body.id")
+        .then((id: number) => {
+          visit("/texts");
+          cy.findByRole("link", { name: "Berlín" }).should("be.visible");
+          check("texts list");
+
+          cy.findByRole("button", { name: 'Delete "Berlín"' }).click();
+          dialogShown();
+          check("delete text dialog");
+          cy.findByRole("dialog").findByRole("button", { name: "Cancel" }).click();
+          cy.findByRole("dialog").should("not.exist");
+
+          visit(`/texts/${id}`);
+          cy.findByRole("heading", { name: "Berlín" }).should("be.visible");
+          check("text, reading");
+
+          visit(`/texts/${id}/edit`);
+          cy.findByRole("textbox", { name: "Title" }).should("have.value", "Berlín").type(" 2");
+          check("text form, edit");
+          cy.findByRole("button", { name: "Cancel" }).click();
+          dialogShown();
+          check("discard changes dialog");
+
+          visit("/texts/new");
+          cy.findByRole("button", { name: "Save text" }).click();
+          cy.findByText("Paste or type a text").should("be.visible");
+          check("text form, new, with an error");
+        });
+    });
+
     it("games list and schedule settings", () => {
       cy.signUp();
       seedPlayableWords();

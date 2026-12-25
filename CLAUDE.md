@@ -17,7 +17,7 @@ A change is done when typecheck, lint, test and build pass. That is what CI runs
 
 ## Layers
 
-Code is organised by feature (`src/features/<landing|auth|words|games>/`) over a thin shared layer. Dependencies point one way: `app → features → shared / api / theme / context`. Features use each other only through their `index.ts`.
+Code is organised by feature (`src/features/<landing|auth|words|games|texts>/`) over a thin shared layer. Dependencies point one way: `app → features → shared / api / theme / context`. Features use each other only through their `index.ts`.
 
 - **`schemas.ts`:** Zod schemas for the feature's API responses; types come from `z.infer`.
 - **`api.ts`:** endpoint functions. The only place that calls `apiFetch`.

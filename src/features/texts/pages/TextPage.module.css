@@ -1,0 +1,7 @@
+/* The text as pasted: line breaks kept, long lines wrapped. */
+.body {
+  font-size: var(--mantine-font-size-lg);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
