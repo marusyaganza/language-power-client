@@ -127,3 +127,93 @@ describe("Texts", () => {
     cy.findByRole("navigation", { name: "Main" }).findByRole("link", { name: "Texts" }).should("not.exist");
   });
 });
+
+/** A word of the text on the reading page, by its exact text. */
+function textWord(word: string) {
+  return cy.contains("[data-start]", new RegExp(`^${word}$`));
+}
+
+function panel() {
+  return cy.findByRole("dialog", { name: /^Look up in / });
+}
+
+describe("Reading a text", () => {
+  beforeEach(() => {
+    cy.signUp();
+  });
+
+  it("looks a clicked word up in the text's language and saves it with its sentence", () => {
+    // English as the study language: the panel must still search Spanish, the text's language.
+    cy.visit("/words/search");
+    cy.chooseLanguage("English");
+    const lines = Array.from({ length: 80 }, (_, i) => `Línea número ${i}.`);
+    const body = [...lines.slice(0, 60), "Mi gato duerme mucho.", ...lines.slice(60)].join("\n");
+    seedText("Gatos", body).then((id) => cy.visit(`/texts/${id}`));
+
+    // Where the page is once Cypress has scrolled to the word and clicked it: what the user sees.
+    textWord("gato").click();
+    panel().should("be.visible");
+    cy.window().then((win) => {
+      const scrolled = win.scrollY;
+      expect(scrolled, "the word is far down the page").to.be.greaterThan(200);
+
+      panel().within(() => {
+        cy.findByRole("heading", { name: "Look up in Spanish" }).should("be.visible");
+        cy.findByRole("textbox", { name: "Search a word" }).should("have.value", "gato");
+        cy.findByRole("heading", { name: "gato" }).should("be.visible");
+        cy.findByText("Mi gato duerme mucho.").should("be.visible");
+        cy.findByRole("checkbox", { name: "Add this sentence as an example" }).should("be.checked");
+        cy.findAllByRole("button", { name: "Save to vocabulary" }).first().click();
+      });
+      cy.findByText('"gato" saved to vocabulary').should("be.visible");
+
+      panel().findByRole("button", { name: "Close" }).click();
+      panel().should("not.exist");
+      cy.window().its("scrollY").should("be.closeTo", scrolled, 1);
+      textWord("gato").should("be.visible");
+    });
+
+    cy.request("/api/words/vocabulary?language=es").then(({ body: page }) => {
+      expect(page.items.map((w: { name: string }) => w.name)).to.deep.eq(["gato"]);
+      expect(page.items[0].examples[0]).to.include({ text: "Mi gato duerme mucho." });
+    });
+  });
+
+  it("searches an edited word, and saves it without the sentence when unticked", () => {
+    seedText("Gatos", "Los gatos viven aquí.").then((id) => cy.visit(`/texts/${id}`));
+
+    textWord("gatos").click();
+    panel().within(() => {
+      // Not in the mock dictionary as it's written in the text: trim it to the dictionary form.
+      cy.findByText(`"gatos" isn't in the mock dictionary`).should("be.visible");
+      cy.findByRole("textbox", { name: "Search a word" }).clear().type("gato{enter}");
+      cy.findByRole("heading", { name: "gato" }).should("be.visible");
+      cy.findByRole("checkbox", { name: "Add this sentence as an example" }).uncheck();
+      cy.findAllByRole("button", { name: "Save to vocabulary" }).first().click();
+    });
+    cy.findByText('"gato" saved to vocabulary').should("be.visible");
+
+    cy.request("/api/words/vocabulary?language=es").then(({ body: page }) => {
+      const texts = page.items[0].examples.map((e: { text: string }) => e.text);
+      expect(texts).not.to.include("Los gatos viven aquí.");
+    });
+  });
+
+  it("moves between words with the arrow keys and looks one up with Enter", () => {
+    seedText("Teclado", "¿Qué pasa, gato? Nada.").then((id) => cy.visit(`/texts/${id}`));
+
+    // One Tab stop for the whole text: the first word.
+    cy.get('[data-start][tabindex="0"]').should("have.length", 1).and("have.text", "Qué").focus();
+    cy.focused().trigger("keydown", { key: "ArrowRight" });
+    cy.focused().should("have.text", "pasa").trigger("keydown", { key: "ArrowRight" });
+    cy.focused().should("have.text", "gato").trigger("keydown", { key: "ArrowLeft" });
+    cy.focused().should("have.text", "pasa").trigger("keydown", { key: "ArrowRight" });
+    cy.focused().should("have.text", "gato").trigger("keydown", { key: "Enter" });
+
+    panel().findByRole("textbox", { name: "Search a word" }).should("have.value", "gato");
+    panel().findByText("¿Qué pasa, gato?").should("be.visible");
+    // The Tab stop followed the arrow keys.
+    cy.get('[data-start][tabindex="0"]').should("have.length", 1).and("have.text", "gato");
+  });
+});
+

@@ -1,0 +1,24 @@
+/* The text as pasted: line breaks kept, long lines wrapped. */
+.text {
+  font-size: var(--mantine-font-size-lg);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.word {
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.word:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--app-signal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.word:focus-visible {
+  outline: 2px solid var(--app-signal);
+  outline-offset: 2px;
+}
