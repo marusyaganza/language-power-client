@@ -28,6 +28,8 @@ export const authConfigSchema = z.object({
   example_generation: z.boolean().default(false),
   /** AI examples each account gets per language; null when unlimited (personal). Missing from older servers: null. */
   examples_per_language: z.number().nullable().default(null),
+  /** Whether the texts pages are on (private deployments only). Missing from older servers: off. */
+  texts: z.boolean().default(false),
 });
 export type AuthConfig = z.infer<typeof authConfigSchema>;
 

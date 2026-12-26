@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useAuthConfig } from "@/features/auth";
 import { paths } from "@/shared/paths";
 import classes from "./Header.module.css";
 
@@ -6,6 +7,8 @@ const NAV_LINKS = [
   { to: paths.search, label: "Search" },
   { to: paths.vocabulary, label: "Vocabulary" },
   { to: paths.games, label: "Games" },
+  // Private deployments only: shown when the server has texts on.
+  { to: paths.texts, label: "Texts", requiresTexts: true },
 ];
 
 interface NavLinksProps {
@@ -17,7 +20,9 @@ interface NavLinksProps {
 
 /** The app's main pages. The caller supplies the `nav` element and its layout. */
 export function NavLinks({ onNavigate, linkClassName }: NavLinksProps) {
-  return NAV_LINKS.map(({ to, label }) => (
+  const { data: config } = useAuthConfig();
+  const links = NAV_LINKS.filter((link) => !link.requiresTexts || config?.texts);
+  return links.map(({ to, label }) => (
     <NavLink
       key={to}
       to={to}

@@ -17,7 +17,7 @@ A change is done when typecheck, lint, test and build pass. That is what CI runs
 
 ## Layers
 
-Code is organised by feature (`src/features/<landing|auth|words|games>/`) over a thin shared layer. Dependencies point one way: `app → features → shared / api / theme / context`. Features use each other only through their `index.ts`.
+Code is organised by feature (`src/features/<landing|auth|words|games|texts>/`) over a thin shared layer. Dependencies point one way: `app → features → shared / api / theme / context`. Features use each other only through their `index.ts`.
 
 - **`schemas.ts`:** Zod schemas for the feature's API responses; types come from `z.infer`.
 - **`api.ts`:** endpoint functions. The only place that calls `apiFetch`.
@@ -40,7 +40,7 @@ Code moves to `src/shared/` only once two features need it.
 - **Styling uses theme tokens only** (`var(--app-*)` or Mantine color names), no hex in components. Style props for spacing, CSS modules for visuals. New button looks go through a theme variant (`variant="sage"`) or `mod={{ 'hover-fill': ... }}`. Itim for content, Jost for UI; never bold Itim. Check both themes: dark is the default.
 - **Highlights are never gray.** Selected and active states use a solid sage fill (as `variant="sage"`), not a translucent tint, which turns gray on navy. Green and red are kept for grading.
 - **Accessibility: the app targets WCAG 2.2 Level AA.** Say it *targets* AA, never that it *meets* it: automated checks cover only part of it. Contrast at least 4.5:1 for text and 3:1 for large text and UI parts, in both themes.
-- **Every control has a name.** An icon-only control gets an `aria-label`. Mantine renders some controls with an icon and no name, so set their labels: `getControlProps` on `Pagination`, `aria-label` on `ActionIcon`. The theme already names Modal and Notification close buttons and underlines links in text (`src/theme/theme.ts`): keep those defaults. Lint (`jsx-a11y-x`) checks raw JSX only and can't see what a Mantine component renders.
+- **Every control has a name.** An icon-only control gets an `aria-label`. Mantine renders some controls with an icon and no name, so set their labels: `getControlProps` on `Pagination`, `aria-label` on `ActionIcon`. The theme already names Modal, Drawer and Notification close buttons and underlines links in text (`src/theme/theme.ts`): keep those defaults. Lint (`jsx-a11y-x`) checks raw JSX only and can't see what a Mantine component renders.
 - **Every new page, modal or toast gets an axe check** in `cypress/e2e/a11y.cy.ts` (`cy.checkA11y`), in both themes. Serious and critical violations fail the test (`cypress/README.md`).
 - **Components:** named exports, one per file, PascalCase, CSS module next to the component. No `any`. Imports use `@/` across folders and relative paths within a feature.
 - **Tests:** Vitest for pure logic; Cypress for flows. Test what is likely to break; don't chase coverage.

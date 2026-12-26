@@ -22,7 +22,8 @@ export function DictionaryCredit({ language }: { language: string }) {
 
   if (config.use_mocks) {
     return (
-      <Badge variant="outline" color="olive" leftSection={<IconFlask size={12} />}>
+      // Text in the theme's tag olive: the outline's own olive-5 is 2.5:1 on white.
+      <Badge variant="outline" color="olive" c="var(--app-tag-text)" leftSection={<IconFlask size={12} />}>
         Mock dictionary
       </Badge>
     );

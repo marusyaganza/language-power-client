@@ -9,4 +9,8 @@ export const paths = {
   newWord: "/words/new",
   games: "/games",
   game: (gameId: number | string) => `/games/${gameId}`,
+  texts: "/texts",
+  newText: "/texts/new",
+  text: (textId: number | string) => `/texts/${textId}`,
+  editText: (textId: number | string) => `/texts/${textId}/edit`,
 } as const;

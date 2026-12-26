@@ -121,6 +121,56 @@ for (const theme of THEMES) {
       check("new word page, AI example failed (toast)");
     });
 
+    it("texts: list, reading, the form and its dialogs", () => {
+      cy.signUp();
+      cy.request("POST", "/api/texts", { title: "Berlín", language: "es", body: "¿Qué pasa?\nMi gato duerme." })
+        .its("body.id")
+        .then((id: number) => {
+          visit("/texts");
+          cy.findByRole("link", { name: "Berlín" }).should("be.visible");
+          check("texts list");
+
+          cy.findByRole("button", { name: 'Delete "Berlín"' }).click();
+          dialogShown();
+          check("delete text dialog");
+          cy.findByRole("dialog").findByRole("button", { name: "Cancel" }).click();
+          cy.findByRole("dialog").should("not.exist");
+
+          visit(`/texts/${id}`);
+          cy.findByRole("heading", { name: "Berlín" }).should("be.visible");
+          check("text, reading");
+
+          cy.contains("[data-start]", /^gato$/).click();
+          cy.findByRole("dialog").findByRole("heading", { name: "gato" }).should("be.visible");
+          dialogShown();
+          check("text, word panel with a result");
+          cy.findByRole("dialog").findByRole("button", { name: "Close" }).click();
+          cy.findByRole("dialog").should("not.exist");
+
+          visit(`/texts/${id}/edit`);
+          cy.findByRole("textbox", { name: "Title" }).should("have.value", "Berlín").type(" 2");
+          check("text form, edit");
+          cy.findByRole("button", { name: "Cancel" }).click();
+          dialogShown();
+          check("discard changes dialog");
+
+          visit("/texts/new");
+          cy.findByRole("button", { name: "Save text" }).click();
+          cy.findByText("Paste or type a text").should("be.visible");
+          check("text form, new, with an error");
+        });
+    });
+
+    it("phone menu", () => {
+      cy.signUp();
+      cy.viewport("iphone-x");
+      visit("/words/search");
+      cy.findByRole("button", { name: "Open menu" }).click();
+      dialogShown();
+      cy.findByRole("dialog", { name: "Menu" }).findByRole("button", { name: "Close" }).should("be.visible");
+      check("phone menu");
+    });
+
     it("games list and schedule settings", () => {
       cy.signUp();
       seedPlayableWords();

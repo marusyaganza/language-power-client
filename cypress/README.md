@@ -25,6 +25,7 @@ and give its image tag. Locally:
    AUDIO_ENGINES='["google"]'
    IMAGE_SEARCH_PROVIDERS='["pixabay"]'
    EXAMPLE_GENERATORS='["cloudflare"]'
+   TEXTS_ENABLED=true
    ```
 
 3. Build and serve the client: `npm run build && npm run preview`. It serves on port 4173 and proxies

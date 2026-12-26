@@ -6,6 +6,7 @@ import { AppShellLayout } from "./layouts/AppShellLayout";
 import { NotFoundPage } from "./NotFoundPage";
 import { RequireAuth } from "./RequireAuth";
 import { RouteError } from "./RouteError";
+import { TextsOnly } from "./TextsOnly";
 
 // Pages are lazy-loaded so each one is its own chunk.
 export const router = createBrowserRouter([
@@ -40,6 +41,16 @@ export const router = createBrowserRouter([
               { path: paths.vocabulary, lazy: async () => ({ Component: (await import("@/features/words/pages/VocabularyPage")).VocabularyPage }) },
               { path: paths.newWord, lazy: async () => ({ Component: (await import("@/features/words/pages/NewWordPage")).NewWordPage }) },
               { path: paths.games, lazy: async () => ({ Component: (await import("@/features/games/pages/GamesPage")).GamesPage }) },
+              // Private deployments only
+              {
+                element: <TextsOnly />,
+                children: [
+                  { path: paths.texts, lazy: async () => ({ Component: (await import("@/features/texts/pages/TextsPage")).TextsPage }) },
+                  { path: paths.newText, lazy: async () => ({ Component: (await import("@/features/texts/pages/NewTextPage")).NewTextPage }) },
+                  { path: paths.text(":textId"), lazy: async () => ({ Component: (await import("@/features/texts/pages/TextPage")).TextPage }) },
+                  { path: paths.editText(":textId"), lazy: async () => ({ Component: (await import("@/features/texts/pages/EditTextPage")).EditTextPage }) },
+                ],
+              },
             ],
           },
           // Logged in, full screen (a game in progress)
