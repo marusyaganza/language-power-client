@@ -158,6 +158,14 @@ for (const theme of THEMES) {
           cy.findByRole("button", { name: "Save text" }).click();
           cy.findByText("Paste or type a text").should("be.visible");
           check("text form, new, with an error");
+
+          cy.findByRole("textbox", { name: /^Text/ }).type("1\n00:00:01,000 --> 00:00:02,000\n<i>¿Qué pasa?</i>", {
+            delay: 0,
+          });
+          check("text form, subtitles pasted");
+          cy.findByRole("button", { name: "Clean up subtitles" }).click();
+          cy.findByRole("button", { name: "Undo" }).should("be.visible");
+          check("text form, subtitles cleaned up");
         });
     });
 
