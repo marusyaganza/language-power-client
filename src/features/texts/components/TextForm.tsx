@@ -4,6 +4,7 @@ import { useForm } from "@mantine/form";
 import { languageOptionLabel, useLanguage } from "@/context/language";
 import { preventSubmitWhileComposing } from "@/shared/lib/ime";
 import { characterCount, TEXT_LIMITS, textFormValidation, type TextFormMode, type TextFormValues } from "../lib/textForm";
+import { SubtitleCleanup } from "./SubtitleCleanup";
 
 interface TextFormProps {
   /** `create` also asks for the language; a saved text's language can't change. */
@@ -43,14 +44,17 @@ export function TextForm({ mode, initialValues, submitLabel, isPending, onSubmit
             {...form.getInputProps("language")}
           />
         )}
-        <Textarea
-          label="Text"
-          description={`Subtitles, lyrics, a dialogue: plain text, line breaks kept. ${length.toLocaleString("en-US")} / ${TEXT_LIMITS.body.toLocaleString("en-US")} characters.`}
-          withAsterisk
-          autosize
-          minRows={10}
-          {...form.getInputProps("body")}
-        />
+        <Stack gap="xs">
+          <Textarea
+            label="Text"
+            description={`Subtitles, lyrics, a dialogue: plain text, line breaks kept. ${length.toLocaleString("en-US")} / ${TEXT_LIMITS.body.toLocaleString("en-US")} characters.`}
+            withAsterisk
+            autosize
+            minRows={10}
+            {...form.getInputProps("body")}
+          />
+          <SubtitleCleanup body={form.values.body} onChange={(body) => form.setFieldValue("body", body)} />
+        </Stack>
         <Group justify="flex-end">
           <Button variant="default" onClick={onCancel}>
             Cancel

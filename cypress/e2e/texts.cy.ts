@@ -1,4 +1,4 @@
-// Texts: save, list, edit and delete (texts-1-mvp X2). Needs an API with TEXTS_ENABLED on.
+// Texts: save, list, edit, delete (texts-1-mvp X2) and clean up subtitles (texts-2 S1). Needs TEXTS_ENABLED on.
 
 /** Saves a text through the API; yields its id. */
 function seedText(title: string, body: string, language = "es"): Cypress.Chainable<number> {
@@ -32,6 +32,37 @@ describe("Texts", () => {
 
     cy.findByRole("link", { name: "All texts" }).click();
     cy.findByRole("link", { name: "Berlín, episodio 1" }).should("be.visible");
+  });
+
+  it("cleans up pasted subtitles, and undoes it", () => {
+    const srt = [
+      "1\n00:00:01,000 --> 00:00:03,000\n<i>Hoy no ha venido</i>",
+      "2\n00:00:03,000 --> 00:00:05,000\n{\\an8}nadie a la tienda.",
+      "3\n00:00:06,000 --> 00:00:07,000\n- ¿Nadie?\n- Nadie.",
+    ].join("\n\n");
+    const script = "Hoy no ha venido nadie a la tienda.\n- ¿Nadie?\n- Nadie.";
+    const textBox = () => cy.findByRole("textbox", { name: /^Text/ });
+
+    cy.visit("/texts/new");
+    cy.findByRole("textbox", { name: "Title" }).type("La tienda");
+    textBox().type("Sin subtítulos.", { delay: 0 });
+    cy.findByRole("button", { name: "Clean up subtitles" }).should("not.exist");
+    textBox().clear().type(srt, { delay: 0, parseSpecialCharSequences: false });
+
+    cy.findByRole("button", { name: "Clean up subtitles" }).click();
+    textBox().should("have.value", script);
+    cy.findByRole("status").should("contain.text", `Cleaned up: ${srt.length} → ${script.length} characters.`);
+
+    cy.findByRole("button", { name: "Undo" }).click();
+    textBox().should("have.value", srt);
+    cy.findByRole("button", { name: "Clean up subtitles" }).click();
+    // After an edit, Undo would throw the edit away: it goes.
+    textBox().type(" Fin.", { delay: 0 });
+    cy.findByRole("button", { name: "Undo" }).should("not.exist");
+
+    cy.findByRole("button", { name: "Save text" }).click();
+    cy.location("pathname").should("match", /^\/texts\/\d+$/);
+    cy.contains("Hoy no ha venido").invoke("text").should("eq", `${script} Fin.`);
   });
 
   it("refuses an empty text", () => {
