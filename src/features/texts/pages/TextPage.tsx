@@ -1,13 +1,17 @@
-import { useCallback, useState } from "react";
-import { Alert, Anchor, Button, Container, Group, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { useCallback, useMemo, useState } from "react";
+import { Alert, Anchor, Button, Container, Group, Skeleton, Stack, Switch, Text, Title } from "@mantine/core";
 import { IconArrowLeft, IconPencil } from "@tabler/icons-react";
 import { Link, useParams } from "react-router-dom";
 import { languageOptionLabel, SUPPORTED_LANGUAGES } from "@/context/language";
+import { useCurrentUser } from "@/features/auth";
+import { useWordNames } from "@/features/words";
 import { QueryState } from "@/shared/components/QueryState";
+import { loadUserPrefs, saveUserPrefs } from "@/shared/lib/userPrefs";
 import { paths } from "@/shared/paths";
 import { formatLength, formatTextDate, parseTextId, previewOf, textLabel } from "../lib/textDisplay";
 import { ClickableText } from "../components/ClickableText";
 import { WordPanel, type Lookup } from "../components/WordPanel";
+import { savedWordSet } from "../lib/savedWords";
 import { sentenceAround } from "../lib/sentence";
 import { characterCount } from "../lib/textForm";
 import { useText } from "../queries";
@@ -56,11 +60,28 @@ function ReadText({ textId }: { textId: number }) {
   );
 }
 
+/** Whether texts mark saved words: on unless the user turned it off, remembered per user. */
+function useMarksShown(): [boolean, (shown: boolean) => void] {
+  const userId = useCurrentUser().data?.id;
+  const [shown, setShown] = useState(() =>
+    userId === undefined ? true : (loadUserPrefs(userId).markSavedWords ?? true),
+  );
+  const change = (next: boolean) => {
+    setShown(next);
+    if (userId !== undefined) saveUserPrefs(userId, { markSavedWords: next });
+  };
+  return [shown, change];
+}
+
 function TextReader({ text }: { text: TextData }) {
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const [panelOpened, setPanelOpened] = useState(false);
   const length = characterCount(text.body);
   const { body } = text;
+  const names = useWordNames(text.language).data;
+  // Until the names load (or if they can't), nothing is marked.
+  const saved = useMemo(() => savedWordSet(names ?? []), [names]);
+  const [marksShown, setMarksShown] = useMarksShown();
 
   // Stable for a given text, so the (memoised) text doesn't re-render when the panel opens or closes.
   const handleWord = useCallback(
@@ -87,11 +108,18 @@ function TextReader({ text }: { text: TextData }) {
           Edit
         </Button>
       </Group>
-      <Text size="sm" c="dimmed">
-        Click a word to look it up. With a keyboard: Tab to the text, move between words with the arrow keys, and
-        press Enter.
-      </Text>
-      <ClickableText body={body} onWord={handleWord} />
+      <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
+        <Text size="sm" c="dimmed" style={{ flex: "1 1 24rem" }}>
+          Click a word to look it up. With a keyboard: Tab to the text, move between words with the arrow keys, and
+          press Enter.{marksShown && " Words already in your vocabulary are highlighted and underlined."}
+        </Text>
+        <Switch
+          label="Mark saved words"
+          checked={marksShown}
+          onChange={(event) => setMarksShown(event.currentTarget.checked)}
+        />
+      </Group>
+      <ClickableText body={body} onWord={handleWord} saved={saved} marksShown={marksShown} />
       <WordPanel
         opened={panelOpened}
         lookup={lookup}

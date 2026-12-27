@@ -123,6 +123,9 @@ for (const theme of THEMES) {
 
     it("texts: list, reading, the form and its dialogs", () => {
       cy.signUp();
+      // A saved word, so the reading view shows a mark.
+      const pasa = { uuid: "e2e-pasa", name: "pasa", language: "es", fl: "verb", defs: ["to happen"] };
+      cy.request("POST", "/api/words/save", pasa);
       cy.request("POST", "/api/texts", { title: "Berlín", language: "es", body: "¿Qué pasa?\nMi gato duerme." })
         .its("body.id")
         .then((id: number) => {

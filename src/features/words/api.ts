@@ -42,6 +42,11 @@ export function getVocabulary(params: VocabularyParams, signal?: AbortSignal) {
   });
 }
 
+/** The names of the user's saved words in `language`, each once. */
+export function getWordNames(language: string, signal?: AbortSignal) {
+  return apiFetch("/words/names", { query: { language }, schema: z.array(z.string()), signal });
+}
+
 export function saveWord(word: WordCreate) {
   return apiFetch("/words/save", { method: "POST", body: word, schema: wordSchema });
 }

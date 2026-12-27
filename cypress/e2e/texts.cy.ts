@@ -230,6 +230,32 @@ describe("Reading a text", () => {
     });
   });
 
+  it("marks saved words, marks a word once it's saved, and remembers the marks turned off", () => {
+    const casa = { uuid: "e2e-casa", name: "casa", language: "es", fl: "noun", defs: ["house"] };
+    cy.request("POST", "/api/words/save", casa);
+    seedText("Casa", "Mi Casa y mi gato.").then((id) => cy.visit(`/texts/${id}`));
+
+    // Saved in another case: still marked, and a screen reader hears it.
+    textWord("Casa").should("have.attr", "data-saved");
+    textWord("Casa").should("not.have.css", "box-shadow", "none");
+    textWord("Casa")
+      .invoke("attr", "aria-describedby")
+      .then((id) => cy.get(`[id="${id}"]`).should("have.text", "In your vocabulary"));
+    textWord("gato").should("not.have.attr", "data-saved");
+
+    textWord("gato").click();
+    panel().findAllByRole("button", { name: "Save to vocabulary" }).first().click();
+    cy.findByText('"gato" saved to vocabulary').should("be.visible");
+    panel().findByRole("button", { name: "Close" }).click();
+    textWord("gato").should("have.attr", "data-saved");
+
+    cy.findByRole("switch", { name: "Mark saved words" }).should("be.checked").click();
+    textWord("Casa").should("have.css", "box-shadow", "none");
+    cy.reload();
+    cy.findByRole("switch", { name: "Mark saved words" }).should("not.be.checked");
+    textWord("Casa").should("have.css", "box-shadow", "none");
+  });
+
   it("moves between words with the arrow keys and looks one up with Enter", () => {
     seedText("Teclado", "¿Qué pasa, gato? Nada.").then((id) => cy.visit(`/texts/${id}`));
 

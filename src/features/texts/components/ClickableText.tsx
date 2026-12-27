@@ -1,4 +1,5 @@
-import { memo, useMemo, useRef, type KeyboardEvent, type MouseEvent } from "react";
+import { memo, useId, useMemo, useRef, type KeyboardEvent, type MouseEvent } from "react";
+import { comparableWord } from "../lib/savedWords";
 import { splitText, type Paragraph } from "../lib/textTokens";
 import classes from "./ClickableText.module.css";
 
@@ -6,6 +7,10 @@ interface ClickableTextProps {
   body: string;
   /** A word was clicked, or chosen with Enter: its text and its position in `body`. Keep it stable (useCallback). */
   onWord: (text: string, start: number) => void;
+  /** The vocabulary's words, from `savedWordSet`: these get marked. Keep it stable (useMemo). */
+  saved: ReadonlySet<string>;
+  /** Whether the marks show. Turning them on and off changes one class, so no word re-renders. */
+  marksShown: boolean;
 }
 
 /**
@@ -14,9 +19,15 @@ interface ClickableTextProps {
  * click and key handler on the container instead of one per word. The words are one Tab stop: the arrow
  * keys move between them (a roving tabindex, changed in the DOM directly so moving re-renders nothing).
  */
-export const ClickableText = memo(function ClickableText({ body, onWord }: ClickableTextProps) {
+export const ClickableText = memo(function ClickableText({
+  body,
+  onWord,
+  saved,
+  marksShown,
+}: ClickableTextProps) {
   const paragraphs = useMemo(() => splitText(body), [body]);
   const container = useRef<HTMLDivElement>(null);
+  const savedNote = useId();
 
   function wordAt(target: EventTarget): HTMLElement | null {
     return target instanceof Element ? target.closest<HTMLElement>("[data-start]") : null;
@@ -58,34 +69,54 @@ export const ClickableText = memo(function ClickableText({ body, onWord }: Click
   }
 
   return (
-    // The words inside are the focusable, keyboard-operable parts; the container only delegates their events.
-    // eslint-disable-next-line jsx-a11y-x/no-static-element-interactions
-    <div ref={container} className={classes.text} onClick={handleClick} onKeyDown={handleKeyDown}>
-      {paragraphs.map((paragraph) => (
-        <ParagraphView key={paragraph.key} paragraph={paragraph} />
-      ))}
-    </div>
+    <>
+      {/* What a screen reader says after a saved word, marks shown or not. */}
+      <span id={savedNote} hidden>
+        In your vocabulary
+      </span>
+      {/* The words inside are the focusable, keyboard-operable parts; the container only delegates their events. */}
+      {/* eslint-disable-next-line jsx-a11y-x/no-static-element-interactions */}
+      <div
+        ref={container}
+        className={marksShown ? `${classes.text} ${classes.marked}` : classes.text}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+      >
+        {paragraphs.map((paragraph) => (
+          <ParagraphView key={paragraph.key} paragraph={paragraph} saved={saved} savedNote={savedNote} />
+        ))}
+      </div>
+    </>
   );
 });
 
-const ParagraphView = memo(function ParagraphView({ paragraph }: { paragraph: Paragraph }) {
+interface ParagraphViewProps {
+  paragraph: Paragraph;
+  saved: ReadonlySet<string>;
+  /** The id of the "In your vocabulary" note. */
+  savedNote: string;
+}
+
+const ParagraphView = memo(function ParagraphView({ paragraph, saved, savedNote }: ParagraphViewProps) {
   return (
     <span>
-      {paragraph.tokens.map((token, i) =>
-        token.kind === "word" ? (
+      {paragraph.tokens.map((token, i) => {
+        if (token.kind !== "word") return token.text;
+        const isSaved = saved.has(comparableWord(token.text));
+        return (
           <span
             key={i}
             className={classes.word}
             data-start={token.start}
             data-index={token.index}
+            data-saved={isSaved || undefined}
+            aria-describedby={isSaved ? savedNote : undefined}
             tabIndex={token.index === 0 ? 0 : -1}
           >
             {token.text}
           </span>
-        ) : (
-          token.text
-        ),
-      )}
+        );
+      })}
     </span>
   );
 });
