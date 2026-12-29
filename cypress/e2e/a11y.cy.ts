@@ -150,6 +150,28 @@ for (const theme of THEMES) {
           cy.findByRole("dialog").findByRole("button", { name: "Close" }).click();
           cy.findByRole("dialog").should("not.exist");
 
+          // A phrase selected: the bar, then the form filled by AI, then the form when the AI fails.
+          cy.contains("[data-start]", /^Mi$/).then(($from) =>
+            cy.contains("[data-start]", /^gato$/).then(($to) => {
+              const range = $from[0].ownerDocument.createRange();
+              range.setStart($from[0].firstChild as Node, 0);
+              range.setEnd($to[0].firstChild as Node, 4);
+              $from[0].ownerDocument.getSelection()?.addRange(range);
+            }),
+          );
+          cy.findByRole("button", { name: "Save phrase" }).should("be.visible");
+          check("text, phrase bar");
+          cy.findByRole("button", { name: "Save phrase" }).click();
+          cy.findByRole("dialog", { name: "New phrase" }).findByRole("button", { name: "Try another meaning" });
+          dialogShown();
+          check("text, phrase form filled by AI");
+          cy.intercept("POST", "/api/texts/word-form", { statusCode: 503, body: { detail: "The AI is busy, try again later" } });
+          cy.findByRole("button", { name: "Try another meaning" }).click();
+          cy.findByText("Couldn't fill the form with AI").should("be.visible");
+          check("text, phrase form when the AI fails");
+          cy.findByRole("dialog").findByRole("button", { name: "Close" }).click();
+          cy.findByRole("dialog").should("not.exist");
+
           visit(`/texts/${id}/edit`);
           cy.findByRole("textbox", { name: "Title" }).should("have.value", "Berlín").type(" 2");
           check("text form, edit");

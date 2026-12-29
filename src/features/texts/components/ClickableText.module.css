@@ -28,3 +28,9 @@
   outline: 2px solid var(--app-signal);
   outline-offset: 2px;
 }
+
+/* The keyboard's range of words (Shift+Arrow): a background and a dashed outline, so it isn't colour alone. */
+.word[data-range] {
+  background-color: var(--mantine-color-default-hover);
+  outline: 1px dashed var(--app-signal);
+}

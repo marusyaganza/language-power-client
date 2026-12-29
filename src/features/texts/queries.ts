@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notifications } from "@mantine/notifications";
 import { isApiError } from "@/api/errors";
-import { createText, deleteText, getText, listTexts, updateText } from "./api";
-import type { Text, TextUpdate } from "./schemas";
+import { createText, deleteText, fillWordForm, getText, listTexts, updateText } from "./api";
+import type { Text, TextUpdate, WordFormRequest } from "./schemas";
 
 export const textKeys = {
   all: ["texts"] as const,
@@ -10,6 +10,7 @@ export const textKeys = {
   list: (language: string) => [...textKeys.lists(), { language }] as const,
   details: () => [...textKeys.all, "detail"] as const,
   detail: (textId: number) => [...textKeys.details(), textId] as const,
+  wordForm: (request: WordFormRequest) => [...textKeys.all, "word-form", request] as const,
 };
 
 export function useTexts(language: string) {
@@ -23,6 +24,21 @@ export function useText(textId: number) {
   return useQuery({
     queryKey: textKeys.detail(textId),
     queryFn: ({ signal }) => getText(textId, signal),
+  });
+}
+
+/**
+ * The AI's values for a word form, asked for once per selection and sentence: opening the same phrase again
+ * reuses the answer, since each one uses up some of the day's free AI allowance. A failure isn't retried: the
+ * form opens to be filled in by hand.
+ */
+export function useWordFormFill(request: WordFormRequest, enabled: boolean) {
+  return useQuery({
+    queryKey: textKeys.wordForm(request),
+    queryFn: ({ signal }) => fillWordForm(request, signal),
+    enabled,
+    staleTime: Infinity,
+    retry: false,
   });
 }
 

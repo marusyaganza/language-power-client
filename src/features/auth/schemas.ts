@@ -30,6 +30,8 @@ export const authConfigSchema = z.object({
   examples_per_language: z.number().nullable().default(null),
   /** Whether the texts pages are on (private deployments only). Missing from older servers: off. */
   texts: z.boolean().default(false),
+  /** Whether texts have AI help too: a word form filled from a selected phrase. Missing from older servers: off. */
+  texts_ai: z.boolean().default(false),
 });
 export type AuthConfig = z.infer<typeof authConfigSchema>;
 
