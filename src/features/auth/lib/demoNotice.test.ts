@@ -13,6 +13,7 @@ const personal: AuthConfig = {
   example_generation: true,
   examples_per_language: null,
   texts: true,
+  texts_ai: true,
 };
 const demo: AuthConfig = {
   signup_enabled: true,
@@ -25,6 +26,7 @@ const demo: AuthConfig = {
   example_generation: false,
   examples_per_language: null,
   texts: false,
+  texts_ai: false,
 };
 
 describe("demoNoticeItems", () => {

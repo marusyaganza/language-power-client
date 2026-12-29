@@ -1,4 +1,4 @@
-// Per-user settings (theme, study language, game sound) in localStorage, keyed by user id so people sharing
+// Per-user settings (theme, study language, game sound, marks in texts) in localStorage, keyed by user id so people sharing
 // a device keep their own. Logout leaves them in place.
 import { z } from "zod";
 
@@ -9,6 +9,8 @@ const userPrefsSchema = z.object({
   language: z.string().optional(),
   /** Games play no sound on their own (and load none). */
   muted: z.boolean().optional(),
+  /** Texts mark the words already in the vocabulary. */
+  markSavedWords: z.boolean().optional(),
 });
 export type UserPrefs = z.infer<typeof userPrefsSchema>;
 

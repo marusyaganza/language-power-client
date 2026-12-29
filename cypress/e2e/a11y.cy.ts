@@ -123,6 +123,9 @@ for (const theme of THEMES) {
 
     it("texts: list, reading, the form and its dialogs", () => {
       cy.signUp();
+      // A saved word, so the reading view shows a mark.
+      const pasa = { uuid: "e2e-pasa", name: "pasa", language: "es", fl: "verb", defs: ["to happen"] };
+      cy.request("POST", "/api/words/save", pasa);
       cy.request("POST", "/api/texts", { title: "Berlín", language: "es", body: "¿Qué pasa?\nMi gato duerme." })
         .its("body.id")
         .then((id: number) => {
@@ -144,6 +147,28 @@ for (const theme of THEMES) {
           cy.findByRole("dialog").findByRole("heading", { name: "gato" }).should("be.visible");
           dialogShown();
           check("text, word panel with a result");
+          cy.findByRole("dialog").findByRole("button", { name: "Close" }).click();
+          cy.findByRole("dialog").should("not.exist");
+
+          // A phrase selected: the bar, then the form filled by AI, then the form when the AI fails.
+          cy.contains("[data-start]", /^Mi$/).then(($from) =>
+            cy.contains("[data-start]", /^gato$/).then(($to) => {
+              const range = $from[0].ownerDocument.createRange();
+              range.setStart($from[0].firstChild as Node, 0);
+              range.setEnd($to[0].firstChild as Node, 4);
+              $from[0].ownerDocument.getSelection()?.addRange(range);
+            }),
+          );
+          cy.findByRole("button", { name: "Save phrase" }).should("be.visible");
+          check("text, phrase bar");
+          cy.findByRole("button", { name: "Save phrase" }).click();
+          cy.findByRole("dialog", { name: "New phrase" }).findByRole("button", { name: "Try another meaning" });
+          dialogShown();
+          check("text, phrase form filled by AI");
+          cy.intercept("POST", "/api/texts/word-form", { statusCode: 503, body: { detail: "The AI is busy, try again later" } });
+          cy.findByRole("button", { name: "Try another meaning" }).click();
+          cy.findByText("Couldn't fill the form with AI").should("be.visible");
+          check("text, phrase form when the AI fails");
           cy.findByRole("dialog").findByRole("button", { name: "Close" }).click();
           cy.findByRole("dialog").should("not.exist");
 

@@ -121,6 +121,7 @@ export function cssVariablesResolver() {
       "--app-tag-bg": "var(--mantine-color-olive-9)",
       "--app-highlight-bg": "var(--mantine-color-signal-4)",
       "--app-highlight-text": "var(--mantine-color-black)",
+      "--app-saved-word-bg": "rgba(182, 203, 198, 0.16)", // soft: a text can have hundreds
       "--app-switch-off": "var(--mantine-color-dark-3)", // Mantine's dark-5 vanishes on the navy page
       "--app-tag-text": "var(--mantine-color-olive-2)",
       "--app-success-text": "var(--mantine-color-green-4)",
@@ -152,6 +153,7 @@ export function cssVariablesResolver() {
       "--app-tag-bg": "var(--mantine-color-olive-1)",
       "--app-highlight-bg": "var(--app-sage)",
       "--app-highlight-text": "var(--mantine-color-olive-9)",
+      "--app-saved-word-bg": "rgba(61, 106, 97, 0.12)", // soft: a text can have hundreds
       "--app-switch-off": "var(--app-border-strong)", // Mantine's gray-3 vanishes on the tinted page
       "--app-tag-text": "var(--mantine-color-olive-8)",
       "--app-success-text": "#237032",

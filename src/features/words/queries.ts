@@ -10,6 +10,7 @@ import {
   getImageSuggestions,
   getSearchLimits,
   getVocabulary,
+  getWordNames,
   saveWord,
   searchImages,
   searchWords,
@@ -34,6 +35,8 @@ export const wordKeys = {
   exampleLimits: () => [...wordKeys.all, "example-limits"] as const,
   vocabularies: () => [...wordKeys.all, "vocabulary"] as const,
   vocabulary: (params: VocabularyParams) => [...wordKeys.vocabularies(), params] as const,
+  // Under vocabularies(), so saving, editing or deleting a word refreshes the names too.
+  names: (language: string) => [...wordKeys.vocabularies(), "names", language] as const,
 };
 
 export function useWordSearch(query: string, language: string) {
@@ -82,6 +85,14 @@ export function useVocabulary(params: VocabularyParams) {
     queryKey: wordKeys.vocabulary(params),
     queryFn: ({ signal }) => getVocabulary(params, signal),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The names of the user's saved words in `language`, for marking them in a text. */
+export function useWordNames(language: string) {
+  return useQuery({
+    queryKey: wordKeys.names(language),
+    queryFn: ({ signal }) => getWordNames(language, signal),
   });
 }
 

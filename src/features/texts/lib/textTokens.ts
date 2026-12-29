@@ -29,6 +29,11 @@ export interface Paragraph {
  */
 const WORD = /[\p{L}\p{M}]+(?:['’\-‐][\p{L}\p{M}]+)*/gu;
 
+/** The words of `text`, as the text's words are split. */
+export function wordsOf(text: string): string[] {
+  return [...text.matchAll(WORD)].map((match) => match[0]);
+}
+
 /** One or more blank lines, which end a paragraph. */
 const PARAGRAPH_END = /\n[^\S\n]*\n\s*/g;
 

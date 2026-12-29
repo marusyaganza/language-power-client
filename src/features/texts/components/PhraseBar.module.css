@@ -1,0 +1,15 @@
+.anchor {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--mantine-spacing-md);
+  z-index: 150;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--mantine-spacing-md);
+  pointer-events: none;
+}
+
+.bar {
+  width: min(100%, 36rem);
+  pointer-events: auto;
+}
