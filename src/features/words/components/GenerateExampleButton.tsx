@@ -9,10 +9,10 @@ interface GenerateExampleButtonProps {
   onClick: () => void;
 }
 
-/** Next to a definition: asks AI for an example sentence in that sense. Clicking again gives another. */
+/** Next to a definition: asks AI for an example sentence in that sense. Clicking again gives another. In beta. */
 export function GenerateExampleButton({ number, loading, disabled, onClick }: GenerateExampleButtonProps) {
   return (
-    <Tooltip label="Write an example with AI">
+    <Tooltip label="Write an example with AI (beta): check it before saving">
       <ActionIcon
         variant="subtle"
         loading={loading}

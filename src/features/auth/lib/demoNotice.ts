@@ -5,7 +5,7 @@ import type { AuthConfig } from "../schemas";
  * A deployment is a demo when the backend limits accounts or searches, or mocks the dictionary.
  */
 export function demoNoticeItems(config: AuthConfig): string[] | null {
-  const { use_mocks, searches_per_language, account_ttl_hours } = config;
+  const { use_mocks, searches_per_language, account_ttl_hours, example_generation, examples_per_language } = config;
   if (!use_mocks && searches_per_language === null && account_ttl_hours === null) return null;
 
   const items: string[] = [];
@@ -14,6 +14,11 @@ export function demoNoticeItems(config: AuthConfig): string[] | null {
   } else if (searches_per_language !== null) {
     items.push(
       `Search uses a live dictionary, so each account gets ${plural(searches_per_language, "search", "searches")} per language.`,
+    );
+  }
+  if (example_generation && examples_per_language !== null) {
+    items.push(
+      `AI example sentences are in beta, so check each one before saving. Each account gets ${examples_per_language} per language.`,
     );
   }
   items.push("Any email address works. We never send emails.");

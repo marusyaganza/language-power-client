@@ -18,7 +18,7 @@ export const authConfigSchema = z.object({
   account_ttl_hours: z.number().nullable(),
   /** Dictionary searches each account gets per language; null when unlimited (personal). */
   searches_per_language: z.number().nullable(),
-  /** The languages this deployment offers (the demo leaves out Korean while it's in beta). Missing from older servers: all. */
+  /** The languages this deployment offers (the API's ENABLED_LANGUAGES); a language added later reaches the demo only once it's listed there. Missing from older servers: all. */
   languages: z.array(z.string()).optional(),
   /** Engines that can generate a word's audio (personal deployment only); empty: off. Missing from older servers: off. */
   audio_engines: z.array(z.string()).default([]),
