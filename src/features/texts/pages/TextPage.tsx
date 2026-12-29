@@ -12,7 +12,7 @@ import { formatLength, formatTextDate, parseTextId, previewOf, textLabel } from 
 import { ClickableText } from "../components/ClickableText";
 import { PhraseBar } from "../components/PhraseBar";
 import { WordPanel, type Lookup, type PanelMode } from "../components/WordPanel";
-import { savedWordSet } from "../lib/savedWords";
+import { savedNames } from "../lib/savedWords";
 import type { Phrase, PhraseSelection } from "../lib/selection";
 import { sentenceAround } from "../lib/sentence";
 import { characterCount } from "../lib/textForm";
@@ -85,7 +85,7 @@ function TextReader({ text }: { text: TextData }) {
   const { body } = text;
   const names = useWordNames(text.language).data;
   // Until the names load (or if they can't), nothing is marked.
-  const saved = useMemo(() => savedWordSet(names ?? []), [names]);
+  const saved = useMemo(() => savedNames(names ?? []), [names]);
   const [marksShown, setMarksShown] = useMarksShown();
   const [selection, setSelection] = useState<PhraseSelection | null>(null);
 
@@ -129,7 +129,7 @@ function TextReader({ text }: { text: TextData }) {
         <Text size="sm" c="dimmed" style={{ flex: "1 1 24rem" }}>
           Click a word to look it up, or select a phrase to save it. With a keyboard: Tab to the text, move between
           words with the arrow keys, and press Enter; hold Shift with the arrows to select a phrase.
-          {marksShown && " Words already in your vocabulary are highlighted and underlined."}
+          {marksShown && " Words and phrases already in your vocabulary are highlighted and underlined."}
         </Text>
         <Switch
           label="Mark saved words"

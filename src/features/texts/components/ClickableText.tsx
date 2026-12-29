@@ -1,5 +1,5 @@
 import { memo, useEffect, useId, useMemo, useRef, type KeyboardEvent, type MouseEvent } from "react";
-import { comparableWord } from "../lib/savedWords";
+import { savedPositions, type SavedNames } from "../lib/savedWords";
 import { firstWhere, indexWords, phraseBetween, type Phrase, type PhraseSelection } from "../lib/selection";
 import { splitText, type Paragraph } from "../lib/textTokens";
 import classes from "./ClickableText.module.css";
@@ -8,8 +8,8 @@ interface ClickableTextProps {
   body: string;
   /** A word was clicked, or chosen with Enter: its text and its position in `body`. Keep it stable (useCallback). */
   onWord: (text: string, start: number) => void;
-  /** The vocabulary's words, from `savedWordSet`: these get marked. Keep it stable (useMemo). */
-  saved: ReadonlySet<string>;
+  /** The vocabulary's words and phrases, from `savedNames`: these get marked. Keep it stable (useMemo). */
+  saved: SavedNames;
   /** Whether the marks show. Turning them on and off changes one class, so no word re-renders. */
   marksShown: boolean;
   /**
@@ -189,17 +189,18 @@ function markRange(root: HTMLElement, a: number, b: number) {
 
 interface ParagraphViewProps {
   paragraph: Paragraph;
-  saved: ReadonlySet<string>;
+  saved: SavedNames;
   /** The id of the "In your vocabulary" note. */
   savedNote: string;
 }
 
 const ParagraphView = memo(function ParagraphView({ paragraph, saved, savedNote }: ParagraphViewProps) {
+  const marked = savedPositions(paragraph.tokens, saved);
   return (
     <span>
       {paragraph.tokens.map((token, i) => {
         if (token.kind !== "word") return token.text;
-        const isSaved = saved.has(comparableWord(token.text));
+        const isSaved = marked.has(i);
         return (
           <span
             key={i}

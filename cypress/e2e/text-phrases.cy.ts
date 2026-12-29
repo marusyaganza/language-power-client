@@ -64,6 +64,9 @@ describe("Saving a phrase from a text", () => {
     panelNamed("New phrase").should("not.exist");
     // The selection went with it.
     cy.findByRole("button", { name: "Save phrase" }).should("not.exist");
+    // The saved phrase is marked, each of its words, and only those (W10).
+    for (const word of ["beat", "the", "case"]) wordInText(word).should("have.attr", "data-saved");
+    for (const word of ["Pete", "he"]) wordInText(word).should("not.have.attr", "data-saved");
 
     vocabulary("en").then((items) => {
       expect(items.map((w: { name: string }) => w.name)).to.deep.eq(["beat the case"]);
