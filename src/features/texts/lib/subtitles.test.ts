@@ -68,8 +68,8 @@ describe("cleanSubtitles", () => {
 
   it("ends a sentence at a closing quote or bracket after the punctuation", () => {
     const srt =
-      '1\n00:00:01,000 --> 00:00:02,000\nDijo: "Ya voy."\n\n2\n00:00:02,000 --> 00:00:03,000\n(Risas.)\nOtra frase';
-    expect(cleanSubtitles(srt)).toBe('Dijo: "Ya voy."\n(Risas.)\nOtra frase');
+      '1\n00:00:01,000 --> 00:00:02,000\nDijo: "Ya voy."\n\n2\n00:00:02,000 --> 00:00:03,000\nLlegó tarde (otra vez.)\nOtra frase';
+    expect(cleanSubtitles(srt)).toBe('Dijo: "Ya voy."\nLlegó tarde (otra vez.)\nOtra frase');
   });
 
   it("removes tags of every kind and decodes entities", () => {
@@ -124,5 +124,58 @@ intro
 
   it("drops a cue number left without its timing line", () => {
     expect(cleanSubtitles("Hola.\n\n12\n\nAdiós.")).toBe("Hola.\nAdiós.");
+  });
+});
+
+/** An .srt file of these cues, one second each, back to back; a cue's lines are split at "|". */
+function srtOf(...cues: string[]): string {
+  const time = (s: number) => `00:00:${String(s).padStart(2, "0")},000`;
+  return cues.map((cue, i) => `${i + 1}\n${time(i)} --> ${time(i + 1)}\n${cue.split("|").join("\n")}`).join("\n\n");
+}
+
+describe("cleanSubtitles: labels, sounds and files without punctuation", () => {
+  it("removes sound descriptions in square brackets, and cues that are only that", () => {
+    expect(cleanSubtitles(srtOf("[Music]", "[door creaks] Who's there?", "[바람 소리]|[개 짖는 소리]"))).toBe(
+      "Who's there?",
+    );
+  });
+
+  it("removes a speaker label, and starts a new line for the new speaker", () => {
+    // Korean subtitles have no full stops, and these lines don't end a sentence: only the label ends the line.
+    expect(cleanSubtitles(srtOf("(민수)|우리 내일", "(지아)|비가 오면"))).toBe("우리 내일\n비가 오면");
+  });
+
+  it("keeps a sentence in brackets at the start of a line, which is too long to be a label", () => {
+    const line = "(Esto lo dijo mucho más tarde, en la cena.) Nadie lo creyó.";
+    expect(cleanSubtitles(srtOf(line))).toBe(line);
+  });
+
+  it("ends a Korean line on a sentence ending, and joins one on a joining ending", () => {
+    expect(cleanSubtitles(srtOf("옛날 어느 마을에", "작은 고양이가 살았어요", "고양이는 배가 고파서", "밥을 찾았답니다"))).toBe(
+      "옛날 어느 마을에 작은 고양이가 살았어요\n고양이는 배가 고파서 밥을 찾았답니다",
+    );
+  });
+
+  it("starts a new line after a pause of two seconds", () => {
+    const srt = "1\n00:00:01,000 --> 00:00:02,000\nY entonces\n\n2\n00:00:04,000 --> 00:00:05,000\notra cosa";
+    expect(cleanSubtitles(srt)).toBe("Y entonces\notra cosa");
+    expect(cleanSubtitles(srt.replace("00:00:04,000", "00:00:03,900"))).toBe("Y entonces otra cosa");
+  });
+
+  it("joins a file without sentence punctuation into lines of at most 120 characters", () => {
+    const cues = Array.from({ length: 40 }, (_, i) => `this is caption number ${i} and it goes on`);
+    const lines = cleanSubtitles(srtOf(...cues)).split("\n");
+    expect(lines.length).toBeGreaterThan(10);
+    expect(Math.max(...lines.map((line) => line.length))).toBeLessThanOrEqual(120);
+    expect(lines.join(" ")).toBe(cues.join(" "));
+  });
+
+  it("never joins lines past 300 characters, even in a punctuated file", () => {
+    const sentences = Array.from({ length: 20 }, (_, i) => `Frase número ${i}.`);
+    const run = Array.from({ length: 20 }, (_, i) => `una parte larga número ${i} de algo sin fin`);
+    const lines = cleanSubtitles(srtOf(...sentences, ...run)).split("\n");
+    expect(lines.slice(0, 20)).toEqual(sentences);
+    expect(Math.max(...lines.map((line) => [...line].length))).toBeLessThanOrEqual(300);
+    expect(lines.length).toBeGreaterThan(21);
   });
 });
