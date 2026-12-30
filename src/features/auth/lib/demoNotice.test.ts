@@ -42,6 +42,15 @@ describe("demoNoticeItems", () => {
     ]);
   });
 
+  it("says AI examples are in beta and how many there are, when they're on and limited", () => {
+    expect(demoNoticeItems({ ...demo, example_generation: true, examples_per_language: 10 })).toEqual([
+      "Search uses a live dictionary, so each account gets 10 searches per language.",
+      "AI example sentences are in beta, so check each one before saving. Each account gets 10 per language.",
+      "Any email address works. We never send emails.",
+      "Accounts and their data are deleted after 24 hours.",
+    ]);
+  });
+
   it("uses the singular for 1", () => {
     expect(demoNoticeItems({ ...demo, account_ttl_hours: 1, searches_per_language: 1 })).toEqual([
       "Search uses a live dictionary, so each account gets 1 search per language.",
