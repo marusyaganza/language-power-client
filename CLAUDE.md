@@ -44,6 +44,7 @@ Code moves to `src/shared/` only once two features need it.
 - **Every new page, modal or toast gets an axe check** in `cypress/e2e/a11y.cy.ts` (`cy.checkA11y`), in both themes. Serious and critical violations fail the test (`cypress/README.md`).
 - **Components:** named exports, one per file, PascalCase, CSS module next to the component. No `any`. Imports use `@/` across folders and relative paths within a feature.
 - **Tests:** Vitest for pure logic; Cypress for flows. Test what is likely to break; don't chase coverage.
+- **Diagrams:** the README's Mermaid diagrams (architecture, deployment) are the same in both repos (this one and [language-power-api](https://github.com/marusyaganza/language-power-api)). A change that adds or removes a service, or changes which deployment uses it, updates them in both.
 - **Scope:** a change touches only what its task needs. Mention unrelated problems instead of fixing them.
 
 ## Reviewing
