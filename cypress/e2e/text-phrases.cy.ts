@@ -93,6 +93,20 @@ describe("Saving a phrase from a text", () => {
     cy.get("[data-range]").should("not.exist");
   });
 
+  it("asks for another translation of the sentence than the one filled by AI", () => {
+    cy.intercept("POST", "/api/examples/translate").as("translate");
+    readText("¡Vaya día de perros!", "es");
+    selectText("día", 0, "perros", 6);
+    cy.findByRole("button", { name: "Save phrase" }).click();
+
+    panelNamed("New phrase").within(() => {
+      cy.findByDisplayValue("What a lousy day.").clear();
+      cy.findByRole("button", { name: "Translate example 1 with AI" }).click();
+      cy.findByDisplayValue("Another translation of the example (mock).").should("be.visible");
+    });
+    cy.wait("@translate").its("request.body.rejected").should("eq", "What a lousy day.");
+  });
+
   it("clears the keyboard's range with Escape", () => {
     readText(BUTCHER_PETE, "en");
 

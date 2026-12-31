@@ -119,6 +119,15 @@ for (const theme of THEMES) {
         .should("be.visible")
         .and("have.css", "opacity", "1");
       check("new word page, AI example failed (toast)");
+
+      // An example's translate button, then its error under the field (the mock refuses "unwritable" here too).
+      cy.findByRole("button", { name: "Add example" }).click();
+      cy.findAllByPlaceholderText("Example text").last().type("Una frase.");
+      cy.findByRole("button", { name: /^Translate example \d+ with AI$/ }).should("be.visible");
+      check("new word page, translate button");
+      cy.findByRole("button", { name: /^Translate example \d+ with AI$/ }).click();
+      cy.findByText("Couldn't translate this example").should("be.visible");
+      check("new word page, translation failed");
     });
 
     it("texts: list, reading, the form and its dialogs", () => {

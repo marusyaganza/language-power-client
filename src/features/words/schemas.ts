@@ -195,6 +195,21 @@ export const generatedExampleSchema = z.object({
 });
 export type GeneratedExample = z.infer<typeof generatedExampleSchema>;
 
+// POST /examples/translate — an example of a word, as the form has it, into English (es and ko).
+export interface TranslationRequest {
+  name: string;
+  language: string;
+  fl: string;
+  /** All the word's definitions: they tell the AI which sense the example uses. */
+  definitions: string[];
+  text: string;
+  /** The last translation AI gave for this example: the new one is written to differ. */
+  rejected: string | null;
+}
+
+export const translationSchema = z.object({ translation: z.string() });
+export type Translation = z.infer<typeof translationSchema>;
+
 // GET /examples/limits
 export const exampleLimitsSchema = z.object({
   limit: z.number().nullable(),
