@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/marusyaganza/language-power-client/actions/workflows/ci.yml/badge.svg)](https://github.com/marusyaganza/language-power-client/actions/workflows/ci.yml)
 
-Language Power is a web app for language learners: look up words, save them to a personal vocabulary, and practise them in short games scheduled with spaced repetition. This repository is the React + TypeScript client (Vite) for Language Power v3. The FastAPI backend ([language-power-api](https://github.com/marusyaganza/language-power-api)) owns data, accounts, dictionary lookups and game scheduling. Everything except the landing, login and sign-up pages requires a signed-in user.
+Language Power is a spaced-repetition language-learning app: a React + TypeScript client (this repo) with a FastAPI (Python) backend.
+
+Look up words, save them to a personal vocabulary, and practise them in short games timed by a custom spaced-repetition scheduler. This repository is the client for Language Power v3, built with Vite. The backend ([language-power-api](https://github.com/marusyaganza/language-power-api)) owns data, accounts, dictionary lookups and game scheduling. Everything except the landing, login and sign-up pages requires a signed-in user.
 
 **Live demo: [language-power.netlify.app](https://language-power.netlify.app/)**. Sign up with any email address; demo accounts are deleted after 24 hours. See [Demo](#demo) for the limits.
 
