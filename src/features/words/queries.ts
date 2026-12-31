@@ -5,6 +5,7 @@ import {
   deleteWord,
   generateAudio,
   generateExample,
+  translateExample,
   getExampleLimits,
   getAudioVoices,
   getImageSuggestions,
@@ -19,6 +20,7 @@ import {
 import type {
   ExampleLimits,
   ExampleRequest,
+  TranslationRequest,
   ImageType,
   SearchLimits,
   VocabularyParams,
@@ -260,5 +262,15 @@ export function useGenerateExample() {
         color: limited ? "yellow" : "red",
       });
     },
+  });
+}
+
+/**
+ * Asks AI for an example's English translation. A mutation, like an example: each click asks again, and
+ * the form sends the last answer so the next one differs. `index` is the example's row, for the form.
+ */
+export function useTranslateExample() {
+  return useMutation({
+    mutationFn: ({ request }: { request: TranslationRequest; index: number }) => translateExample(request),
   });
 }

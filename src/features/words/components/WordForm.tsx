@@ -4,14 +4,17 @@ import { useAuthConfig } from "@/features/auth";
 import { HelpLabel } from "@/shared/components/HelpLabel";
 import { preventSubmitWhileComposing } from "@/shared/lib/ime";
 import { canGenerateExample, exampleRequest, withGeneratedExample } from "../lib/exampleGeneration";
+import { canTranslateExample, translationRequest, withTranslation } from "../lib/exampleTranslation";
+import { isApiError } from "@/api/errors";
 import { partOfSpeechOptions, wordFormValidation, type WordFormMode, type WordFormValues } from "../lib/wordForm";
 import { AudioGenerator } from "./AudioGenerator";
 import { DefsEditor } from "./DefsEditor";
 import { ImageChooser } from "./ImageChooser";
-import { useGenerateExample } from "../queries";
+import { useGenerateExample, useTranslateExample } from "../queries";
 import { ExampleLimit } from "./ExampleLimit";
 import { ExamplesEditor } from "./ExamplesEditor";
 import { GenerateExampleButton } from "./GenerateExampleButton";
+import { TranslateExampleButton } from "./TranslateExampleButton";
 
 const AUDIO_URL_HELP =
   "A link to the word's pronunciation. Listen & Type only uses words that have one, so add it to practice " +
@@ -55,6 +58,8 @@ export function WordForm({
   const { values } = form;
   const { data: config } = useAuthConfig();
   const generateExample = useGenerateExample();
+  const translateExample = useTranslateExample();
+  const translates = Boolean(config?.example_translation) && showTranslations;
 
   function handleGenerateExample(defIndex: number) {
     generateExample.mutate(
@@ -62,6 +67,26 @@ export function WordForm({
       // The examples as they are when the answer comes, in case they were edited meanwhile.
       { onSuccess: (example) => form.setFieldValue("examples", withGeneratedExample(form.getValues().examples, example)) },
     );
+  }
+
+  function handleTranslateExample(index: number) {
+    const request = translationRequest(values, language, index);
+    translateExample.mutate(
+      { request, index },
+      // The examples as they are when the answer comes, in case they were edited meanwhile.
+      {
+        onSuccess: ({ translation }) =>
+          form.setFieldValue("examples", withTranslation(form.getValues().examples, index, request.text, translation)),
+      },
+    );
+  }
+
+  /** The error of the last translation asked for, under its example's field. */
+  function translationError(index: number) {
+    if (!translateExample.isError || translateExample.variables?.index !== index) return null;
+    const { error } = translateExample;
+    // The server's messages say what happened: no usable translation (422), the AI busy or down.
+    return isApiError(error) && error.kind === "http" ? error.message : "Couldn't translate this example";
   }
 
   return (
@@ -105,8 +130,27 @@ export function WordForm({
         <Stack gap={4}>
           <ExamplesEditor
             examples={values.examples}
-            onExamplesChange={(examples) => form.setFieldValue("examples", examples)}
+            onExamplesChange={(examples) => {
+              form.setFieldValue("examples", examples);
+              // An error belongs to the example as it was: editing the examples clears it.
+              if (translateExample.isError) translateExample.reset();
+            }}
             hideTranslation={!showTranslations}
+            translationAction={
+              translates
+                ? (i) =>
+                    canTranslateExample(values, i) && (
+                      <TranslateExampleButton
+                        number={i + 1}
+                        loading={translateExample.isPending && translateExample.variables?.index === i}
+                        // One at a time, like examples: the answer goes to the row it was asked for.
+                        disabled={translateExample.isPending}
+                        onClick={() => handleTranslateExample(i)}
+                      />
+                    )
+                : undefined
+            }
+            translationError={translates ? translationError : undefined}
           />
           <ExampleLimit language={language} />
           {form.errors.examples && (

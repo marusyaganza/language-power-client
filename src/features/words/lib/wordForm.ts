@@ -6,6 +6,8 @@ type Gender = NonNullable<WordCreate["gender"]>;
 export interface ExampleDraft {
   text: string;
   translation: string;
+  /** The last translation AI gave for this example (never saved): asking again sends it, to get another. */
+  aiTranslation?: string;
 }
 
 /** UI state of the word form. Only `create` uses name, fl and transcription. */

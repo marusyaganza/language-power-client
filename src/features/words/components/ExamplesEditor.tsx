@@ -1,14 +1,25 @@
 import { ActionIcon, Button, Group, Stack, Text, TextInput } from "@mantine/core";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { WORD_LIMITS, type ExampleDraft } from "../lib/wordForm";
 
 interface ExamplesEditorProps {
   examples: ExampleDraft[];
   onExamplesChange: (examples: ExampleDraft[]) => void;
   hideTranslation?: boolean;
+  /** Shown in an example's translation field, e.g. a translate button; null for none. */
+  translationAction?: (index: number) => ReactNode;
+  /** The error under an example's translation field, if any. */
+  translationError?: (index: number) => string | null;
 }
 
-export function ExamplesEditor({ examples, onExamplesChange, hideTranslation }: ExamplesEditorProps) {
+export function ExamplesEditor({
+  examples,
+  onExamplesChange,
+  hideTranslation,
+  translationAction,
+  translationError,
+}: ExamplesEditorProps) {
   function updateExample(index: number, field: keyof ExampleDraft, value: string) {
     const next = [...examples];
     next[index] = { ...next[index], [field]: value };
@@ -41,6 +52,9 @@ export function ExamplesEditor({ examples, onExamplesChange, hideTranslation }: 
                 placeholder="Translation (optional)"
                 value={ex.translation}
                 onChange={(e) => updateExample(i, "translation", e.currentTarget.value)}
+                rightSection={translationAction?.(i)}
+                rightSectionPointerEvents="all"
+                error={translationError?.(i)}
               />
             )}
           </Stack>

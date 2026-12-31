@@ -14,6 +14,7 @@ export function wordFormValues(selection: string, sentence: string, fill: WordFo
     name: fill?.name ?? selection,
     fl: fill?.fl ?? (isPhrase ? "phrase" : null),
     defs: [fill?.definition ?? ""],
-    examples: [{ text: sentence, translation: fill?.translation ?? "" }],
+    // The AI's translation counts as the example's last one: translating it again asks for another.
+    examples: [{ text: sentence, translation: fill?.translation ?? "", aiTranslation: fill?.translation ?? undefined }],
   };
 }

@@ -5,6 +5,7 @@ import {
   exampleLimitsSchema,
   generatedAudioSchema,
   generatedExampleSchema,
+  translationSchema,
   imageSearchSchema,
   imageSuggestionsSchema,
   searchLimitsSchema,
@@ -13,6 +14,7 @@ import {
   wordSearchResponseSchema,
   type AudioGenerateRequest,
   type ExampleRequest,
+  type TranslationRequest,
   type ImageType,
   type VocabularyParams,
   type WordCreate,
@@ -81,6 +83,11 @@ export function getImageSuggestions(wordId: number, signal?: AbortSignal) {
 /** One AI example sentence for a sense of a word. Each one uses up an example where they're limited. */
 export function generateExample(request: ExampleRequest) {
   return apiFetch("/examples/generate", { method: "POST", body: request, schema: generatedExampleSchema });
+}
+
+/** An example's English translation by AI (private deployments only). Nothing is saved. */
+export function translateExample(request: TranslationRequest) {
+  return apiFetch("/examples/translate", { method: "POST", body: request, schema: translationSchema });
 }
 
 export function getExampleLimits(signal?: AbortSignal) {
