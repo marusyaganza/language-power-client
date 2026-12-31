@@ -15,18 +15,21 @@ Language Power is a web app for language learners: look up words, save them to a
 - Active development
 - Deployed twice from the same build: a public demo and a private instance. Frontend on Netlify, API on Google Cloud Run
 - Built and tested against the v3 FastAPI backend
-- In beta: Korean as a study language, generating a word's pronunciation audio, and searching for a word's image. All run on the private deployment only; the demo offers English and Spanish
+- In beta on both: Korean as a study language, and AI example sentences
+- On the private deployment only: generating a word's pronunciation audio and searching for a word's image (both beta), texts to read, and AI translation of examples
 
 ## Features
 
 - Sign up, log in and log out with a server-side session (cookie-based). The backend can turn sign-up off
 - Switch the study language: Spanish, English, or Korean (beta). The selector offers only the languages the server enables (`GET /auth/config`)
 - Search the dictionary, with spelling suggestions when a word isn't found
-- Save words from search results or add your own, then edit definitions, examples, pronunciation audio and image
+- Save words from search results or add your own, then edit definitions, examples, pronunciation audio, image, etymology and your own notes
+- Write an example sentence for one definition with AI (beta), then check and edit it before saving. The form shows how many are left where the server limits them
+- Translate a Spanish or Korean example into English with AI (private deployment only): the button appears while the translation field is empty
 - Generate pronunciation audio for a word that has none (beta): pick a voice, listen, and keep it by saving the word. A dictionary's own recording is never replaced
 - Find an image for a saved word (beta): search Pixabay starting from the word's English meaning, filter photos or illustrations, pick one, and keep it by saving the word
 - Browse the vocabulary with search, sorting and pagination kept in the URL
-- Save texts to read and learn words from (private deployment only): paste subtitles, lyrics or a dialogue, then list, edit and delete them. The pages appear only where the server has texts on (`GET /auth/config`)
+- Save texts to read and learn words from (private deployment only): paste subtitles (timestamps can be cleaned out), lyrics or a dialogue, click a word to look it up and save it with its sentence, or select a phrase to save it with a form filled by AI. Saved words are marked in the text. The pages appear only where the server has texts on (`GET /auth/config`)
 - Practise saved words in six games: Pick the Meaning, Pick the Word, Type the Word, Listen & Type, Name the Picture and Noun Gender (Spanish only)
 - Two game modes: spaced repetition (only words that are due) and review (any saved word)
 - Adjust the spaced repetition settings: learning steps, review intervals, strict mode, with presets
@@ -41,9 +44,10 @@ The public demo is at [language-power.netlify.app](https://language-power.netlif
 
 - Sign-up is open, and any email address works. Nothing is ever sent to it
 - Search uses the live Merriam-Webster API, limited to 10 searches per language per account. The search page shows how many are left
+- AI example sentences (beta) are limited to 10 per language per account, and a daily cap for everyone together
 - Accounts and their data are deleted after 24 hours, and each can save up to 100 words
 - New users see a short "search, save, play" guide on the games page
-- English and Spanish only: Korean, audio generation and image search stay on the private deployment while they're in beta
+- English, Spanish and Korean (beta). Audio generation, image search, texts and AI translation of examples stay on the private deployment
 
 The limits exist because Merriam-Webster's free plan allows 1,000 queries a day per dictionary. The backend also caps the whole demo at 800 searches per language and 50 new accounts a day; when the day's accounts are taken, the sign-up page says when it opens again, in the visitor's own time.
 
@@ -56,8 +60,9 @@ The limits exist because Merriam-Webster's free plan allows 1,000 queries a day 
 - TanStack React Query 5
 - Mantine 9 (core, form, modals, notifications)
 - Zod
-- Vitest
-- ESLint (typescript-eslint, React Hooks rules)
+- Vitest, and Cypress with axe for end-to-end and accessibility checks
+- ESLint (typescript-eslint, React Hooks and JSX accessibility rules)
+- Sentry for error reporting on the demo
 - Volta with Node `24.19.0`
 
 ## System architecture
@@ -156,7 +161,7 @@ In production the rewrite is also signed: Netlify adds an `X-Nf-Sign` header to 
 
 Both Netlify sites (private and demo) build from this repo. `netlify.toml` can't read environment variables, so the build command writes each site's `API_ORIGIN` into the rewrite rule, and fails if it isn't set. `netlify.toml` also sets security headers: a Content-Security-Policy that allows only the site's own scripts and requests (plus Google Fonts, images and audio from any `https:` host, since users can add their own links, and audio from `data:` URLs for generated-audio previews), `X-Content-Type-Options`, `Referrer-Policy` and `Cross-Origin-Opener-Policy`.
 
-There are no feature flags in the client. Runtime settings that belong to the backend are fetched from it: `/auth/config` says whether sign-up is enabled and open today, whether the dictionary is mocked, which study languages and audio engines are on, whether image search is on, and the demo's limits (searches per language, account lifetime), which are `null` on the private deployment.
+There are no feature flags in the client. Runtime settings that belong to the backend are fetched from it: `/auth/config` says whether sign-up is enabled and open today, whether the dictionary is mocked, which study languages and audio engines are on, whether image search, AI examples, AI translation, texts and their AI help are on, and the demo's limits (searches and AI examples per language, account lifetime), which are `null` on the private deployment.
 
 ### Netlify site variables
 
@@ -228,7 +233,7 @@ Almost every flow depends on this API: accounts, dictionary search, vocabulary a
 - Requires a running backend. There is no mock API on the client side
 - Most features require a signed-in user
 - The demo limits dictionary searches (10 per language per account) to stay within Merriam-Webster's free plan
-- Korean, audio generation and image search are in beta and not on the demo
+- Korean and AI example sentences are in beta. Audio generation and image search are in beta and not on the demo, and neither are texts and AI translation of examples
 - Unit tests cover pure logic only; components are tested end to end, with Cypress against the API in mock mode
 - UI and API may still change during active development
 
