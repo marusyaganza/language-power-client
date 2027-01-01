@@ -103,10 +103,9 @@ export function useSaveWord() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: saveWord,
-    onSuccess: (savedWord, word) => {
-      queryClient.setQueriesData<WordSearchResponse>({ queryKey: wordKeys.searches() }, (old) =>
-        old && { ...old, words: old.words.map((w) => (w.uuid === word.uuid ? { ...w, saved: true } : w)) },
-      );
+    onSuccess: (savedWord) => {
+      // The word is now marked as saved in the search results, and listed in the vocabulary.
+      queryClient.invalidateQueries({ queryKey: wordKeys.searches() });
       queryClient.invalidateQueries({ queryKey: wordKeys.vocabularies() });
       notifications.show({ message: `"${savedWord.name}" saved to vocabulary`, color: "green" });
     },
