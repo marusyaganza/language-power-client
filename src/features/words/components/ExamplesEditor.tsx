@@ -1,4 +1,4 @@
-import { ActionIcon, Button, Group, Stack, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Button, Group, Stack, Text, TextInput, Tooltip } from "@mantine/core";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { WORD_LIMITS, type ExampleDraft } from "../lib/wordForm";
@@ -58,9 +58,11 @@ export function ExamplesEditor({
               />
             )}
           </Stack>
-          <ActionIcon variant="subtle" color="scarlet" onClick={() => removeExample(i)} aria-label="Remove example">
-            <IconTrash size={16} />
-          </ActionIcon>
+          <Tooltip label="Remove example">
+            <ActionIcon variant="subtle" color="scarlet" onClick={() => removeExample(i)}>
+              <IconTrash size={16} />
+            </ActionIcon>
+          </Tooltip>
         </Group>
       ))}
       <Button
