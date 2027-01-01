@@ -27,6 +27,16 @@ function seedPlayableWords() {
   }
 }
 
+/** Presses Tab (a real key press) until `target` has focus; fails after `limit` presses. */
+function tabTo(target: () => Cypress.Chainable<JQuery<HTMLElement>>, limit = 30) {
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  target().then(($target) => {
+    if ($target.is(":focus")) return;
+    if (limit <= 1) throw new Error("Tab never reached the element");
+    tabTo(target, limit - 1);
+  });
+}
+
 /** Waits for a modal to finish fading in: halfway, axe would measure the contrast of see-through text. */
 function dialogShown() {
   cy.findByRole("dialog").should("be.visible").and("have.css", "opacity", "1");
@@ -219,6 +229,11 @@ for (const theme of THEMES) {
       visit("/games");
       cy.findByRole("link", { name: /Pick the Meaning/ }).should("be.visible");
       check("games list");
+
+      // axe doesn't judge whether focus can be seen. With real Tab presses, as a keyboard user,
+      // :focus-visible applies and the card must show an outline.
+      tabTo(() => cy.findByRole("link", { name: /Pick the Meaning/ }));
+      cy.focused().should("have.css", "outline-style", "solid").and("not.have.css", "outline-width", "0px");
 
       cy.findByRole("button", { name: "Schedule settings" }).click();
       dialogShown();
