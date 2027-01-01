@@ -1,7 +1,7 @@
 // Dark-first theme; the light scheme keeps the same hues and overrides tokens in cssVariablesResolver.
 import {
   createTheme, Button, Card, Paper, Input, InputWrapper, SegmentedControl,
-  Pagination, Badge, Tooltip, Combobox, Modal, Drawer, ActionIcon, Switch, Anchor, Notification,
+  Pagination, Badge, Tooltip, Combobox, Modal, Drawer, ActionIcon, Switch, Anchor, Notification, PasswordInput,
   type MantineColorsTuple,
 } from "@mantine/core";
 import classes from "./components.module.css";
@@ -81,6 +81,8 @@ export const theme = createTheme({
     // The phone menu and the texts' word panel. The same nameless close button as Modal's.
     Drawer: Drawer.extend({ defaultProps: { closeButtonProps: { "aria-label": "Close" } } }),
     Notification: Notification.extend({ defaultProps: { closeButtonProps: { "aria-label": "Close notification" } } }),
+    // Mantine keeps the show-password button out of the Tab order (tabIndex -1); keyboard users need it too.
+    PasswordInput: PasswordInput.extend({ defaultProps: { visibilityToggleFocusable: true } }),
     Input: Input.extend({ classNames: { input: classes.input }, styles: { input: uiFont } }),
     InputWrapper: InputWrapper.extend({
       styles: { label: uiFont, description: uiFont, error: uiFont },

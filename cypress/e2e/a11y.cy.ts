@@ -258,3 +258,22 @@ for (const theme of THEMES) {
     }
   });
 }
+
+// Keyboard use that axe doesn't check. Real key presses (cy.press), as a keyboard user makes them.
+describe("Keyboard", () => {
+  for (const page of ["/login", "/signup"]) {
+    it(`reaches and uses the show-password button on ${page}`, () => {
+      cy.visit(page);
+      cy.findByLabelText(/^password/i, { selector: "input" }).as("password").focus().type("secret-1");
+      cy.get("@password").should("have.attr", "type", "password");
+
+      // The next Tab stop after the field is its button, not the one after it.
+      cy.press(Cypress.Keyboard.Keys.TAB);
+      cy.focused().should("have.attr", "aria-label", "Toggle password visibility");
+
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.get("@password").should("have.attr", "type", "text");
+      cy.focused().should("have.attr", "aria-pressed", "true");
+    });
+  }
+});
