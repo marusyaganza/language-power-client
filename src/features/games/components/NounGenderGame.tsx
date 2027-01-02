@@ -1,10 +1,15 @@
 import type { GamePlayerProps } from "../lib/gamePlayer";
+import { genderLabel } from "../lib/genderArticles";
+import { decodeGenderAnswer } from "../lib/genderAnswer";
 import { gameSessionSchema, nounGenderQuestionSchema } from "../schemas";
 import { AnswerGame } from "./AnswerGame";
 import { GenderAnswer } from "./GenderAnswer";
 import { WordPrompt } from "./WordPrompt";
 
 const sessionSchema = gameSessionSchema(nounGenderQuestionSchema);
+
+/** "both" -> "Masculine and Feminine", as the tiles name them. */
+const describeGenders = (answer: string) => decodeGenderAnswer(answer).map(genderLabel).join(" and ");
 
 /** Noun Gender (`gender`): see the noun, tick its gender (or both). */
 export function NounGenderGame(props: GamePlayerProps) {
@@ -25,6 +30,7 @@ export function NounGenderGame(props: GamePlayerProps) {
       )}
       // The tiles mark the correct genders.
       showCorrectAnswer={false}
+      describeAnswer={describeGenders}
     />
   );
 }

@@ -187,6 +187,10 @@ for (const theme of THEMES) {
           cy.findByRole("button", { name: "Cancel" }).click();
           dialogShown();
           check("discard changes dialog");
+          // Leave through the dialog, not by loading a page: the unsaved form's beforeunload handler could
+          // open the browser's own "Leave site?" prompt, which Cypress waits on forever.
+          cy.findByRole("dialog").findByRole("button", { name: "Discard" }).click();
+          cy.location("pathname").should("eq", `/texts/${id}`);
 
           visit("/texts/new");
           cy.findByRole("button", { name: "Save text" }).click();
@@ -200,6 +204,11 @@ for (const theme of THEMES) {
           cy.findByRole("button", { name: "Clean up subtitles" }).click();
           cy.findByRole("button", { name: "Undo" }).should("be.visible");
           check("text form, subtitles cleaned up");
+
+          // Not left unsaved for the next test's page load, for the same reason.
+          cy.findByRole("navigation", { name: "Main" }).findByRole("link", { name: "Texts" }).click();
+          cy.findByRole("dialog").findByRole("button", { name: "Discard" }).click();
+          cy.location("pathname").should("eq", "/texts");
         });
     });
 

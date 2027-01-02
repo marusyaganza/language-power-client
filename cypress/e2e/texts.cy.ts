@@ -51,7 +51,8 @@ describe("Texts", () => {
 
     cy.findByRole("button", { name: "Clean up subtitles" }).click();
     textBox().should("have.value", script);
-    cy.findByRole("status").should("contain.text", `Cleaned up: ${srt.length} → ${script.length} characters.`);
+    // Not the app's live region, the other status on the page.
+    cy.contains("[role=status]", `Cleaned up: ${srt.length} → ${script.length} characters.`).should("be.visible");
 
     cy.findByRole("button", { name: "Undo" }).click();
     textBox().should("have.value", srt);

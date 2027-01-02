@@ -51,7 +51,7 @@ export function GameCard({ game, options, now }: GameCardProps) {
   }
 
   return (
-    <Card component={Link} to={gamePath(game.id, options)} padding="lg" className={`app-frame ${classes.card}`}>
+    <Card component={Link} to={gamePath(game.id, options)} padding="lg" className={`mantine-focus-auto app-frame ${classes.card}`}>
       {content}
     </Card>
   );
