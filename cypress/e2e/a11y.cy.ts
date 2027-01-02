@@ -3,6 +3,11 @@
 
 const THEMES = ["light", "dark"] as const;
 
+/** What screen readers are given to read out (src/shared/lib/announce.ts). Written a moment after the event. */
+function liveRegion() {
+  return cy.get("#app-live-region").should("have.attr", "role", "status");
+}
+
 /**
  * Words saved straight through the API, so seeding spends no searches: 11 make two vocabulary pages, and
  * each has what every game needs (a gender, a picture, audio). The files aren't real; axe doesn't play them.
@@ -98,6 +103,7 @@ for (const theme of THEMES) {
         .closest(".mantine-Notification-root")
         .should("be.visible")
         .and("have.css", "opacity", "1");
+      liveRegion().should("have.text", '"gato" saved to vocabulary');
       check("search, word saved (toast)");
     });
 
@@ -253,6 +259,8 @@ for (const theme of THEMES) {
         game.answer();
         cy.findByRole("button", { name: "Check" }).click();
         cy.findByRole("button", { name: "Continue" }).should("be.visible");
+        // The grade is read out, and the answer after a miss ("x" always misses; an option may not).
+        liveRegion().invoke("text").should("match", /^(Correct|Not quite\. The answer was \S.*\.)$/);
         check(`${game.name}, feedback`);
       });
     }

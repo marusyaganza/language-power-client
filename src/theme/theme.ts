@@ -80,7 +80,13 @@ export const theme = createTheme({
     }),
     // The phone menu and the texts' word panel. The same nameless close button as Modal's.
     Drawer: Drawer.extend({ defaultProps: { closeButtonProps: { "aria-label": "Close" } } }),
-    Notification: Notification.extend({ defaultProps: { closeButtonProps: { "aria-label": "Close notification" } } }),
+    Notification: Notification.extend({
+      defaultProps: {
+        closeButtonProps: { "aria-label": "Close notification" },
+        // Not an alert: NotificationAnnouncer reads it out through the live region; both would read it twice.
+        role: "none",
+      },
+    }),
     // Mantine keeps the show-password button out of the Tab order (tabIndex -1); keyboard users need it too.
     PasswordInput: PasswordInput.extend({ defaultProps: { visibilityToggleFocusable: true } }),
     Input: Input.extend({ classNames: { input: classes.input }, styles: { input: uiFont } }),

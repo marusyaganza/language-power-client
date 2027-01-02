@@ -44,6 +44,8 @@ interface AnswerGameProps<Q extends AnswerQuestion> extends GamePlayerProps {
   renderAnswer: (input: AnswerInputProps, question: Q) => ReactNode;
   /** False when the answer input marks the correct answer itself. */
   showCorrectAnswer?: boolean;
+  /** How a screen reader says the expected answer after a miss. Keep it stable (define it at module level). */
+  describeAnswer?: (answer: string) => string;
   /** Extra details shown with the feedback once the question is answered. */
   renderFeedback?: (question: Q) => ReactNode;
   /** When the word's audio plays on its own (unless muted). Defaults to `feedback`. */
@@ -63,6 +65,7 @@ export function AnswerGame<Q extends AnswerQuestion>({
   renderPrompt,
   renderAnswer,
   showCorrectAnswer,
+  describeAnswer,
   renderFeedback,
   autoPlay = "feedback",
 }: AnswerGameProps<Q>) {
@@ -232,6 +235,7 @@ export function AnswerGame<Q extends AnswerQuestion>({
               question,
             )}
             showCorrectAnswer={showCorrectAnswer}
+            describeAnswer={describeAnswer}
             info={question.additional_info}
             feedbackDetails={renderFeedback?.(question)}
             onPlayAudio={audio.play}

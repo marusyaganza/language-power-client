@@ -3,7 +3,9 @@ import { ActionIcon, Alert, Box, Button, Group, Image, Modal, Stack, Text } from
 import { useDisclosure } from "@mantine/hooks";
 import { IconPhoto, IconPlayerPlay } from "@tabler/icons-react";
 import { ExampleList } from "@/shared/components/ExampleList";
+import { announce } from "@/shared/lib/announce";
 import { preventSubmitWhileComposing } from "@/shared/lib/ime";
+import { feedbackAnnouncement } from "../lib/gradeLabels";
 import type { GameProgress } from "../lib/gameReducer";
 import type { QuestionInfo } from "../schemas";
 import classes from "./QuestionView.module.css";
@@ -20,6 +22,8 @@ interface QuestionViewProps {
   answerInput: ReactNode;
   /** Show the expected answer above the task after a wrong answer. Off for inputs that mark it themselves. */
   showCorrectAnswer?: boolean;
+  /** How a screen reader says the expected answer after a miss; defaults to the answer as sent. */
+  describeAnswer?: (answer: string) => string;
   /** Shown with the feedback once the answer has been graded. */
   info: QuestionInfo;
   /** Game-specific details shown with the feedback, above the examples. */
@@ -40,6 +44,7 @@ export function QuestionView({
   prompt,
   answerInput,
   showCorrectAnswer = true,
+  describeAnswer,
   info,
   feedbackDetails,
   onPlayAudio,
@@ -56,9 +61,12 @@ export function QuestionView({
   const [imageOpened, imageModal] = useDisclosure(false);
 
   // The answer input is disabled once graded, which drops focus; move it to Continue so Enter goes on.
+  // Focus on Continue reads only the button, so the grade is announced too (WCAG 4.1.3).
   useEffect(() => {
-    if (feedback) continueRef.current?.focus();
-  }, [feedback]);
+    if (!feedback) return;
+    continueRef.current?.focus();
+    announce(feedbackAnnouncement(feedback, describeAnswer));
+  }, [feedback, describeAnswer]);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
