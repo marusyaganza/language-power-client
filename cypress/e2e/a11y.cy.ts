@@ -3,6 +3,11 @@
 
 const THEMES = ["light", "dark"] as const;
 
+/** What screen readers are given to read out (src/shared/lib/announce.ts). Written a moment after the event. */
+function liveRegion() {
+  return cy.get("#app-live-region").should("have.attr", "role", "status");
+}
+
 /**
  * Words saved straight through the API, so seeding spends no searches: 11 make two vocabulary pages, and
  * each has what every game needs (a gender, a picture, audio). The files aren't real; axe doesn't play them.
@@ -25,6 +30,16 @@ function seedPlayableWords() {
       .its("status")
       .should("eq", 201);
   }
+}
+
+/** Presses Tab (a real key press) until `target` has focus; fails after `limit` presses. */
+function tabTo(target: () => Cypress.Chainable<JQuery<HTMLElement>>, limit = 30) {
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  target().then(($target) => {
+    if ($target.is(":focus")) return;
+    if (limit <= 1) throw new Error("Tab never reached the element");
+    tabTo(target, limit - 1);
+  });
 }
 
 /** Waits for a modal to finish fading in: halfway, axe would measure the contrast of see-through text. */
@@ -88,6 +103,7 @@ for (const theme of THEMES) {
         .closest(".mantine-Notification-root")
         .should("be.visible")
         .and("have.css", "opacity", "1");
+      liveRegion().should("have.text", '"gato" saved to vocabulary');
       check("search, word saved (toast)");
     });
 
@@ -228,6 +244,10 @@ for (const theme of THEMES) {
       visit("/games");
       cy.findByRole("link", { name: /Pick the Meaning/ }).should("be.visible");
       check("games list");
+      // axe doesn't judge whether focus can be seen. With real Tab presses, as a keyboard user,
+      // :focus-visible applies and the card must show an outline.
+      tabTo(() => cy.findByRole("link", { name: /Pick the Meaning/ }));
+      cy.focused().should("have.css", "outline-style", "solid").and("not.have.css", "outline-width", "0px");
 
       cy.findByRole("button", { name: "Schedule settings" }).click();
       dialogShown();
@@ -247,8 +267,29 @@ for (const theme of THEMES) {
         game.answer();
         cy.findByRole("button", { name: "Check" }).click();
         cy.findByRole("button", { name: "Continue" }).should("be.visible");
+        // The grade is read out, and the answer after a miss ("x" always misses; an option may not).
+        liveRegion().invoke("text").should("match", /^(Correct|Not quite\. The answer was \S.*\.)$/);
         check(`${game.name}, feedback`);
       });
     }
   });
 }
+
+// Keyboard use that axe doesn't check. Real key presses (cy.press), as a keyboard user makes them.
+describe("Keyboard", () => {
+  for (const page of ["/login", "/signup"]) {
+    it(`reaches and uses the show-password button on ${page}`, () => {
+      cy.visit(page);
+      cy.findByLabelText(/^password/i, { selector: "input" }).as("password").focus().type("secret-1");
+      cy.get("@password").should("have.attr", "type", "password");
+
+      // The next Tab stop after the field is its button, not the one after it.
+      cy.press(Cypress.Keyboard.Keys.TAB);
+      cy.focused().should("have.attr", "aria-label", "Toggle password visibility");
+
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.get("@password").should("have.attr", "type", "text");
+      cy.focused().should("have.attr", "aria-pressed", "true");
+    });
+  }
+});
